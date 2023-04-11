@@ -1,7 +1,5 @@
 const router = require("express").Router();
 const passport = require("passport");
-const { DateTime, IANAZone } = require("luxon");
-const phTimeZone = IANAZone.create("Asia/Manila");
 require("dotenv").config();
 const { connectToDB } = require("../config/database");
 const { ObjectId } = require("mongodb");
@@ -39,15 +37,11 @@ router.post(
         `${req.user.schoolYear}.attendance.settings`
       );
 
-      const startDate = DateTime.fromJSDate(new Date(start), {
-        zone: phTimeZone,
-      }).toJSDate();
+      const startDate = new Date(start)
       let endDate;
 
       if (end) {
-        endDate = DateTime.fromJSDate(new Date(end), {
-          zone: phTimeZone,
-        }).toJSDate();
+        endDate = new Date(end)
       }
 
       if (await isPeriodExcluded(startDate, endDate, req.user.schoolYear)) {
@@ -129,15 +123,11 @@ router.post(
 
       const doc = {
         title,
-        start: DateTime.fromJSDate(new Date(start), {
-          zone: phTimeZone,
-        }).toJSDate(),
+        start: new Date(start)
       };
 
       if (end) {
-        doc.end = DateTime.fromJSDate(new Date(end), {
-          zone: phTimeZone,
-        }).toJSDate();
+        doc.end = new Date(end)
       }
 
       const insertResult = await attendanceExclusionsCollection.insertOne(doc);
@@ -184,13 +174,9 @@ router.get(
   async (req, res, next) => {
     let { start, end } = req.query;
 
-    start = DateTime.fromJSDate(new Date(start), {
-      zone: phTimeZone,
-    }).toJSDate();
+    start = new Date(start)
 
-    end = DateTime.fromJSDate(new Date(end), {
-      zone: phTimeZone,
-    }).toJSDate();
+    end = new Date(end)
 
     console.log("(exclusions) fetch", req.query);
 
@@ -393,7 +379,7 @@ router.post(
   async (req, res, next) => {
     const { from, to } = req.body;
 
-    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+    const currentDate = new Date()
     console.log("post attendance setting", req.body);
 
     try {
@@ -413,12 +399,8 @@ router.post(
       const schoolDays = await getSchoolDays(
         req.user.schoolYear,
         {
-          start: DateTime.fromJSDate(new Date(from), {
-            zone: phTimeZone,
-          }).toJSDate(),
-          end: DateTime.fromJSDate(new Date(to), {
-            zone: phTimeZone,
-          }).toJSDate(),
+          start: new Date(from),
+          end: new Date(to)
         },
         exclusionDocs
       );
@@ -441,13 +423,9 @@ router.post(
         );
         const range = rangeDoc.value;
 
-        const newFromDate = DateTime.fromJSDate(new Date(from), {
-          zone: phTimeZone,
-        }).toJSDate();
+        const newFromDate = new Date(from)
 
-        const newToDate = DateTime.fromJSDate(new Date(to), {
-          zone: phTimeZone,
-        }).toJSDate();
+        const newToDate = new Date(to)
 
         if (newFromDate > newToDate) {
           res.json({
@@ -705,12 +683,8 @@ router.post(
         {
           $set: {
             value: {
-              start: DateTime.fromJSDate(new Date(from), {
-                zone: phTimeZone,
-              }).toJSDate(),
-              end: DateTime.fromJSDate(new Date(to), {
-                zone: phTimeZone,
-              }).toJSDate(),
+              start: new Date(from),
+              end: new Date(to)
             },
           },
         },
@@ -820,7 +794,7 @@ router.get(
     console.log("(attendance status) fetch");
     logger.debug(`(attendance status) fetch`);
 
-    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+    const currentDate = new Date()
 
     try {
       const db = await connectToDB();
@@ -879,11 +853,7 @@ router.get(
 
       console.log("(attendance overview) fetch", req.query);
 
-      //   const currentDate = DateTime.fromJSDate(new Date("2023-04-10"), {
-      //     zone: phTimeZone,
-      //   }).toJSDate();
-
-      const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+      const currentDate = new Date()
 
       const dayCopy1After = new Date(currentDate);
       const dayCopy2Before = new Date(currentDate);
@@ -999,15 +969,11 @@ router.get(
 
       console.log("(attendance records) fetch", req.query);
 
-      start = DateTime.fromJSDate(new Date(start), {
-        zone: phTimeZone,
-      }).toJSDate();
+      start = new Date(start)
 
-      end = DateTime.fromJSDate(new Date(end), {
-        zone: phTimeZone,
-      }).toJSDate();
+      end = new Date(end)
 
-      const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+      const currentDate = new Date()
 
       const dayCopyAfter = new Date(currentDate);
       dayCopyAfter.setDate(dayCopyAfter.getDate() + 1);
@@ -1085,12 +1051,7 @@ router.patch(
 
       console.log("(attendance records) patch", req.body);
 
-      //   const datePh = DateTime.fromJSDate(new Date(date), {
-      //     zone: phTimeZone,
-      //   }).toJSDate();
-
       const datePh = new Date(date);
-      //   const datePh = new Date("2023-04-04");
 
       const dayCopyAfter = new Date(datePh);
       dayCopyAfter.setDate(dayCopyAfter.getDate() + 1);

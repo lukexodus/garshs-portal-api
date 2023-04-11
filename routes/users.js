@@ -15,8 +15,6 @@ const { syncHandler } = require("../lib/middlewares");
 const { generateCode } = require("../lib/utils");
 const nodemailer = require("nodemailer");
 require("dotenv").config();
-const { DateTime, IANAZone } = require("luxon");
-const phTimeZone = IANAZone.create("Asia/Manila");
 const { isTokenExpired } = require("../lib/utils");
 const qr = require("qr-image");
 const fs = require("fs");
@@ -1400,7 +1398,7 @@ router.post("/request-reset-password", async (req, res, next) => {
         minute: "numeric",
       };
 
-      const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+      const currentDate = new Date();
 
       let mailData = {
         from: "garshs.portal@gmail.com",

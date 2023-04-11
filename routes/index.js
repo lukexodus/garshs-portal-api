@@ -19,11 +19,10 @@ const path = require("path");
 const { getFileExtension } = require("../lib/utils");
 const axios = require("axios");
 
-const { DateTime, IANAZone } = require("luxon");
-const phTimeZone = IANAZone.create("Asia/Manila");
-
 const multer = require("multer");
 const { logger } = require("../config/logger");
+
+try {
 
 router.use("/users", require("./users"));
 router.use("/attendance", require("./attendance"));
@@ -134,8 +133,7 @@ router.post(
 
     console.log("author", author);
 
-    // const currentDate = new Date();
-    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+    const currentDate = new Date();
 
     let doc = {
       title,
@@ -186,7 +184,7 @@ router.get("/announcements", async (req, res, next) => {
     const userId = req.query?._id;
 
     console.log("(announcements) fetch");
-    logger.debug(`(announcements) fetch ${req.query}`);
+    logger.debug(`(announcements) fetch ${JSON.stringify(req.query)}`);
 
     const db = await connectToDB();
     const usersCollection = db.collection(`users`);
@@ -215,7 +213,7 @@ router.get("/announcements", async (req, res, next) => {
       userSection = studentSection;
     }
 
-    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+    const currentDate = new Date();
 
     let effectivityOrQuery = [
       { indefinite: true },
@@ -250,9 +248,13 @@ router.get("/announcements", async (req, res, next) => {
       scopeInQuery.push("school");
     }
 
+    logger.debug(`query ${JSON.stringify(query)}`)
+
     const announcementsCollection = db.collection(`announcements`);
     const cursor = announcementsCollection.find(query);
     const announcements = await cursor.toArray();
+
+    logger.debug(`announcements ${JSON.stringify(announcements)}`)
 
     if (announcements) {
       res.json({
@@ -607,7 +609,7 @@ router.post(
       borrowers: [],
     };
 
-    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+    const currentDate = new Date();
 
     try {
       const db = await connectToDB();
@@ -726,7 +728,7 @@ router.delete(
     const _id = req.query._id;
     const item = req.query.item;
 
-    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+    const currentDate = new Date();
 
     try {
       const db = await connectToDB();
@@ -791,7 +793,7 @@ router.patch(
 
     console.log(req.body);
 
-    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+    const currentDate = new Date();
 
     let inventoryItemDoc;
     let insertHistoryResult;
@@ -1334,7 +1336,7 @@ router.get(
 
     console.log("(activities) status", status);
 
-    const currentDate = DateTime.local().setZone(phTimeZone).toJSDate();
+    const currentDate = new Date();
 
     try {
       const db = await connectToDB();
@@ -1701,10 +1703,26 @@ const uploadPostImagesPublic = multer({
   limits: { fieldSize: 100 * 1024 * 1024 },
 });
 
-function uploadPostImages(req, res, next) {
-   uploadPostImagesDist.array("images")(req, res, next);
-   uploadPostImagesPublic.array("images")(req, res, next);
-   next();
+function uploadPostDist(req, res, next) {
+   uploadPostImagesDist.array("images")(req, res, function (err) {
+    if (err instanceof multer.MulterError) {
+      logger.debug("uploadPostImagesDist error")
+      res.json({ success: false, msg: err.message });
+      return;
+    }
+    next()
+  });
+}
+
+function uploadPostPublic(req, res, next) {
+   uploadPostImagesPublic.array("images")(req, res, function (err) {
+    if (err instanceof multer.MulterError) {
+      logger.debug("uploadPostImagesPublic error")
+      res.json({ success: false, msg: err.message });
+      return;
+    } 
+    next()
+  });
 }
 
 router.post(
@@ -1714,12 +1732,10 @@ router.post(
     failureRedirect: "/auth",
   }),
   syncHandler,
-  uploadPostImages,
+  uploadPostDist,
+  uploadPostPublic,
   async (req, res, next) => {
-    if (req instanceof multer.MulterError) {
-      res.json({ success: false, msg: req.message });
-      return;
-    }
+    logger.debug("post post middlware start")
 
     const { body, postAs } = req.body;
 
@@ -1734,9 +1750,6 @@ router.post(
       orgPost = true;
     }
 
-    // console.log("req.files", req.files);
-    // console.log("req.body", req.body);
-
     let author = {
       _id: req.user._id,
       firstName: req.user.firstName,
@@ -1750,7 +1763,7 @@ router.post(
 
     let doc = {
       body,
-      createdDateTime: DateTime.local().setZone(phTimeZone).toJSDate(),
+      createdDateTime: new Date(),
       postAs: postAsValue,
       likes: [],
       comments: [],
@@ -1774,12 +1787,12 @@ router.post(
         if (!insertFilenamesResult.modifiedCount) {
           res.json({ success: false, msg: "An error occured" });
           console.log("Failed to add filenames to be tracked");
+          logger.debug("Failed to add filenames to be tracked")
           return;
         }
       } else {
         doc = { ...doc, images: [] };
       }
-      // console.log("doc", doc);
 
       const postsCollection = db.collection("posts");
 
@@ -1794,6 +1807,7 @@ router.post(
           );
           if (!updateCountResult.modifiedCount) {
             res.json({ success: false, msg: "An error occured" });
+            logger.debug(`(Add post) Failed to update org posts count ${updateCountResult}`)
             console.log(
               "(Add post) Failed to update org posts count",
               updateCountResult
@@ -1806,6 +1820,7 @@ router.post(
         });
         res.json({ success: true, msg: "Post added", post });
       } else {
+        logger.debug("no inserted error")
         res.json({ success: false, msg: "An error occured" });
       }
     } catch (err) {
@@ -1980,7 +1995,8 @@ router.patch(
   "/posts",
   passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
   syncHandler,
-  uploadPostImagesDist.array("images"),
+  uploadPostDist,
+  uploadPostPublic,
   async (req, res, next) => {
     const { body, postAs, _id } = req.body;
     let { imagesToBeDeleted } = req.body;
@@ -2095,10 +2111,34 @@ router.patch(
 const uploadUserDist = multer({ storage: userPicStorageDist, fileFilter: imageFilter });
 const uploadUserPublic = multer({ storage: userPicStoragePublic, fileFilter: imageFilter });
 
-function profilePicUpload(req, res, next) {
-   uploadUserDist.single("imageFile")(req, res, next);
-   uploadUserPublic.single("imageFile")(req, res, next);
-   next();
+function profilePicUploadDist(req, res, next) {
+  uploadUserDist.single('imageFile')(req, res, function (err) {
+    logger.debug("dist storer")
+    if (err instanceof multer.MulterError) {
+      logger.debug("multer error")
+      res.json({ success: false, msg: err.message });
+      return;
+    } else if (!req.file) {
+      res.json({ success: false, msg: 'Please upload a file' });
+      return;
+    }
+    next()
+  });
+}
+
+function profilePicUploadPublic(req, res, next) {
+  uploadUserPublic.single('imageFile')(req, res, function (err) {
+    logger.debug("public storer")
+    if (err instanceof multer.MulterError) {
+      logger.debug("multer error")
+      res.json({ success: false, msg: err.message });
+      return;
+    } else if (!req.file) {
+      res.json({ success: false, msg: 'Please upload a file' });
+      return;
+    }
+    next()
+  });
 }
 
 router.post(
@@ -2108,16 +2148,9 @@ router.post(
     failureRedirect: "/auth",
   }),
   syncHandler,
-  profilePicUpload,
+  profilePicUploadDist,
+  profilePicUploadPublic,
   async function (req, res) {
-    if (req instanceof multer.MulterError) {
-      res.json({ success: false, msg: req.message });
-      return;
-    } else if (!req.file) {
-      res.json({ success: false, msg: "Please upload a file" });
-      return;
-    }
-
     const ext = getFileExtension(req.file.originalname);
 
     try {
@@ -2134,7 +2167,9 @@ router.post(
       );
 
       let sectionsCollection;
+
       if (req.user.role === "student") {
+        logger.debug("student")
         sectionsCollection = db.collection(`${req.user.schoolYear}.sections`);
         const updateSectionResult = await sectionsCollection.updateOne(
           { section: req.user.section, "students._id": req.user._id },
@@ -2194,8 +2229,10 @@ router.post(
           msg: "Profile picture uploaded. Relogin required.",
           logoutRequired: true,
         });
+        return 
       } else {
         res.json({ success: false, msg: "An error occured (update failed)" });
+        return
       }
     } catch (err) {
       logger.error(err.message, { error: err });
@@ -2596,5 +2633,9 @@ router.post(
     }
   }
 );
+
+} catch (err) {
+logger.error(err.message, {error: err})
+}
 
 module.exports = router;
