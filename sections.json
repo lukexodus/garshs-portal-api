@@ -1,0 +1,52 @@
+[
+    {
+        "value": "11-krypton",
+        "name": "11-Krypton",
+        "alpha2": "Kr"
+    },
+    {
+        "value": "11-mercury",
+        "name": "11-Mercury",
+        "alpha2": "Hg"
+    },
+    {
+        "value": "11-neon",
+        "name": "11-Neon",
+        "alpha2": "Ne"
+    },
+    {
+        "value": "11-oxygen",
+        "name": "11-Oxygen",
+        "alpha2": "O"
+    },
+    {
+        "value": "11-radon",
+        "name": "11-Radon",
+        "alpha2": "Rn"
+    },
+    {
+        "value": "12-gold",
+        "name": "12-Gold",
+        "alpha2": "Au"
+    },
+    {
+        "value": "12-platinum",
+        "name": "12-Platinum",
+        "alpha2": "Pt"
+    },
+    {
+        "value": "12-silver",
+        "name": "12-Silver",
+        "alpha2": "Ag"
+    },
+    {
+        "value": "12-titanium",
+        "name": "12-Titanium",
+        "alpha2": "Ti"
+    },
+    {
+        "value": "12-tungsten",
+        "name": "12-Tungsten",
+        "alpha2": "W"
+    }
+]

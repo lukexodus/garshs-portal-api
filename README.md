@@ -1,0 +1,25 @@
+# garshs-portal
+
+A student's portal website (for GARSHS).
+
+## Initialization
+
+### Set:
+
+- db.variables
+  - schoolYear
+  - schoolYears
+  - subjects
+  - places
+  - sections
+  - categories
+
+### Initialize:
+
+- db.track
+
+  - postsImagesFilenames
+  - orgsPostsCount
+
+- db.[schoolYear].attendance.settings
+  - initialized

@@ -1,0 +1,208 @@
+[
+      {
+        "value": "earthScience",
+        "name": "Earth Science",
+        "semesters": [ 1 ]
+      },
+      { "value": "philosophy", "name": "Philosophy", "semesters": [ 1 ] },
+      {
+        "value": "komunikasyonAtPananaliksik",
+        "name": "Komunikasyon at Pananaliksik sa Wika at Kulturang Pilipino",
+        "semesters": [ 1 ]
+      },
+      { "value": "precalculus", "name": "Precalculus", "semesters": [ 1 ] },
+      {
+        "value": "oralCommunication",
+        "name": "Oral Communication",
+        "semesters": [ 1 ]
+      },
+      {
+        "value": "empowermentTechnologies",
+        "name": "Empowerment Technologies",
+        "semesters": [ 1 ]
+      },
+      { "value": "pe", "name": "Physical Education", "semesters": [ 1 ] },
+      {
+        "value": "basicCalculus",
+        "name": "Basic Calculus",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "probabilityAndStatistics",
+        "name": "Probability & Statistics",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "personalityDevelopment",
+        "name": "Personality Development",
+        "semesters": [ 2 ]
+      },
+      { "value": "drrr", "name": "DRRR", "semesters": [ 2 ] },
+      {
+        "value": "pagbasaAtPagsusuriNgTeksto",
+        "name": "Pagbasa at Pagsusuri ng Iba't Ibang Teksto Tungo sa Pananaliksik",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "readingAndWriting",
+        "name": "Reading & Writing",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "entrepreneurship",
+        "name": "Entrepreneurship",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "researchProject",
+        "name": "Research Project",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "peAndHealth",
+        "name": "PE & Health",
+        "semesters": [ 1, 2 ]
+      },
+      {
+        "value": "21stCenturyLiterature",
+        "name": "21st Century Literature of the Philippines and the World",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "businessSimulation",
+        "name": "Business Simulation",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "businessEthicsAndSocialResponsibility",
+        "name": "Business Ethics and Social Responsibility",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "businessFinance",
+        "name": "Business Finance",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "principlesOfMarketing",
+        "name": "Principles of Marketing",
+        "semesters": [ 1 ]
+      },
+      {
+        "value": "fundamentalsOfABM1",
+        "name": "Fundamentals of ABM 1",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "fundamentalsOfABM2",
+        "name": "Fundamentals of ABM 2",
+        "semesters": [ 1 ]
+      },
+      {
+        "value": "cpar",
+        "name": "Contemporary Philippine Arts from the Regions",
+        "semesters": [ 1 ]
+      },
+      {
+        "value": "mil",
+        "name": "Media and Information Literacy",
+        "semesters": [ 1 ]
+      },
+      {
+        "value": "englishForAcademicAndProfessionalPurposes",
+        "name": "English for Academic and Professional Purposes",
+        "semesters": [ 1 ]
+      },
+      {
+        "value": "organizationAndManagement",
+        "name": "Organization and Management",
+        "semesters": [ 1 ]
+      },
+      {
+        "value": "businessMathematics",
+        "name": "Business Mathematics",
+        "semesters": [ 1 ]
+      },
+      {
+        "value": "earthAndLifeScience",
+        "name": "Earth & Life Science",
+        "semesters": [ 1 ]
+      },
+      {
+        "value": "appliedEconomics",
+        "name": "Applied Economics",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "physicalScience",
+        "name": "Physical Science",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "generalBiology1",
+        "name": "General Biology 1",
+        "semesters": [ 1 ]
+      },
+      {
+        "value": "generalBiology2",
+        "name": "General Biology 2",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "generalPhysics1",
+        "name": "General Physics 1",
+        "semesters": [ 1 ]
+      },
+      {
+        "value": "generalPhysics2",
+        "name": "General Physics 2",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "homeroomGuidance",
+        "name": "Homeroom Guidance",
+        "semesters": [ 1, 2 ]
+      },
+      {
+        "value": "hope",
+        "name": "Health Optimizing Physical Education",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "ucspSTEM",
+        "name": "Understanding Culture, Society, and Politics (For STEM)",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "ucspABM",
+        "name": "Understanding Culture, Society, and Politics (For ABM)",
+        "semesters": [ 1 ]
+      },
+      {
+        "value": "pagsulatSaFilipinoSaPilingLarangABM",
+        "name": "Pagsulat sa Filipino sa Piling Larang (For ABM)",
+        "semesters": [ 2 ]
+      },
+      {
+        "value": "pagsulatSaFilipinoSaPilingLarangSTEM",
+        "name": "Pagsulat sa Filipino sa Piling Larang (For STEM)",
+        "semesters": [ 1 ]
+      },
+      {
+        "value": "generalMathematics",
+        "name": "General Mathematics",
+        "semesters": [ 1 ]
+      },
+      { "value": "pr1", "name": "Practical Research 1", "semesters": [ 2 ] },
+      { "value": "pr2", "name": "Practical Research 2", "semesters": [ 1 ] },
+      {
+        "value": "generalChemistry1",
+        "name": "General Chemistry 1",
+        "semesters": [ 1 ]
+      },
+      {
+        "value": "generalChemistry2",
+        "name": "General Chemistry 2",
+        "semesters": [ 2 ]
+      }
+]
