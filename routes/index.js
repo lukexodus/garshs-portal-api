@@ -351,9 +351,12 @@ router.post(
       }
 
       const sectionDoc = sectionDocs[0];
-      const studentIds = sectionDoc.students.map(
-        (studentObj) => studentObj._id
-      );
+      let studentIds = []
+      if (sectionDoc.students) {
+        studentIds = sectionDoc.students.map(
+          (studentObj) => studentObj._id
+        );
+      }
 
       const usersCollection = db.collection("users");
       const cursor = usersCollection.find(
@@ -1288,9 +1291,12 @@ router.post(
         }
 
         const sectionDoc = sectionDocs[0];
-        const studentIds = sectionDoc.students.map(
-          (studentObj) => studentObj._id
-        );
+        let studentIds = [];
+        if (sectionDoc.students) {
+          studentIds = sectionDoc.students.map(
+            (studentObj) => studentObj._id
+          );
+        }
 
         const usersCollection = db.collection("users");
         const cursor = usersCollection.find(
