@@ -624,6 +624,7 @@ router.patch(
             !addToSubjectsResult.upsertedCount
           ) {
             console.log("Failed to add admin user to subjects collection");
+            logger.error(`Failed to add admin user to subjects collection`);
             res.json({ success: false, msg: "An error occured" });
             errorOccured = true;
             break;
@@ -674,6 +675,7 @@ router.patch(
             console.log(
               "Failed to add involved users to subjects collection (subject docs not initialized)"
             );
+            logger.error(`Failed to add involved users to subjects collection (subject docs not initialized)`);
             res.json({ success: false, msg: "An error occured" });
             return;
           }
@@ -705,6 +707,7 @@ router.patch(
           ) {
             console.error("Error updating sections collection (adviser)");
             res.json({ success: false, msg: "An error occured" });
+            logger.error(`Error updating sections collection (adviser)`);
             return;
           }
 
@@ -724,6 +727,7 @@ router.patch(
 
             if (!Array.isArray(sectionDocs)) {
               console.error(`Error ${sectionDocs.code}: ${sectionDocs.errmsg}`);
+              logger.error(`Error ${sectionDocs.code}: ${sectionDocs.errmsg}`);
               res.json({ success: false, msg: "An error occured" });
               return;
             }
@@ -789,6 +793,7 @@ router.patch(
 
           if (!Array.isArray(subjectDocs)) {
             console.error(`Error ${subjectDocs.code}: ${subjectDocs.errmsg}`);
+            logger.error(`Error ${subjectDocs.code}: ${subjectDocs.errmsg}`);
             res.json({ success: false, msg: "An error occured" });
             return;
           }
@@ -822,6 +827,7 @@ router.patch(
             console.error(
               "Error updating sections collection (subject classes)"
             );
+            logger.error(`Error updating sections collection (subject classes)`);
             res.json({ success: false, msg: "An error occured" });
             return;
           }
@@ -847,7 +853,7 @@ router.patch(
         );
 
         const attendanceSettingsCollection = db.collection(
-          `${newUser.schoolYear}.attendance.settings`
+          `${userDoc.schoolYear}.attendance.settings`
         );
 
         const initializedDoc = await attendanceSettingsCollection.findOne(
@@ -863,13 +869,13 @@ router.patch(
           );
           const range = rangeDoc.value;
 
-          const schoolDays = await getSchoolDays(newUser.schoolYear, {
+          const schoolDays = await getSchoolDays(userDoc.schoolYear, {
             from: range.from,
             to: range.to,
           });
 
           const attendanceCollection = db.collection(
-            `${newUser.schoolYear}.attendance`
+            `${userDoc.schoolYear}.attendance`
           );
 
           const insertResult = await attendanceCollection.insertOne({
@@ -882,6 +888,7 @@ router.patch(
           if (!insertResult.insertedCount) {
             res.json({ success: false, msg: "An error occured" });
             console.log("Failed to initialize attendance records");
+            logger.error(`Failed to initialize attendance records`);
             return;
           }
         }
