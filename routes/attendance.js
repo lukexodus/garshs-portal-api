@@ -207,6 +207,7 @@ router.get(
     } catch (err) {
       logger.error(err.message, { error: err });
       console.log("Failed to fetch exclusions");
+      logger.error(`Failed to fetch exclusions`);
       console.error(err);
       res.json({ success: false, msg: "An error occured" });
     }
@@ -308,6 +309,7 @@ router.delete(
           if (!updateUsersAttendanceResult.modifiedCount) {
             res.json({ success: false, msg: "An error occured" });
             console.log(`Failed to update attendance records of users`);
+            logger.error(`Failed to update attendance records of users`);
             return;
           }
         } else {
@@ -333,6 +335,7 @@ router.delete(
             if (!updateUsersAttendanceResult.modifiedCount) {
               res.json({ success: false, msg: "An error occured" });
               console.log(`Failed to update attendance records of users`);
+              logger.error(`Failed to update attendance records of users`);
               return;
             }
           }
@@ -486,6 +489,7 @@ router.post(
               console.log(
                 `Failed to update attendance records of users (pull)`
               );
+              logger.error(`Failed to update attendance records of users (pull)`);
               return;
             }
             const updateUsersAttendancePushResult =
@@ -501,6 +505,7 @@ router.post(
               console.log(
                 `Failed to update attendance records of users (push)`
               );
+              logger.error(`Failed to update attendance records of users (push)`);
               return;
             }
           } else if (newToDate <= range.start) {
@@ -526,6 +531,7 @@ router.post(
               console.log(
                 `Failed to update attendance records of users (pull)`
               );
+              logger.error(`Failed to update attendance records of users (pull)`);
               return;
             }
 
@@ -542,6 +548,7 @@ router.post(
               console.log(
                 `Failed to update attendance records of users (push)`
               );
+              logger.error(`Failed to update attendance records of users (push)`);
               return;
             }
           }
@@ -570,6 +577,7 @@ router.post(
               if (!updateUsersAttendanceResult.modifiedCount) {
                 res.json({ success: false, msg: "An error occured" });
                 console.log(`Failed to update attendance records of users`);
+                logger.error(`Failed to update attendance records of users`);
                 return;
               }
             } else {
@@ -584,6 +592,7 @@ router.post(
               if (!updateUsersAttendanceResult.modifiedCount) {
                 res.json({ success: false, msg: "An error occured" });
                 console.log(`Failed to update attendance records of users`);
+                logger.error(`Failed to update attendance records of users`);
                 return;
               }
             }
@@ -602,6 +611,7 @@ router.post(
               if (!updateUsersAttendanceResult.modifiedCount) {
                 res.json({ success: false, msg: "An error occured" });
                 console.log(`Failed to update attendance records of users`);
+                logger.error(`Failed to update attendance records of users`);
                 return;
               }
             } else {
@@ -627,6 +637,7 @@ router.post(
               if (!updateUsersAttendanceResult.modifiedCount) {
                 res.json({ success: false, msg: "An error occured" });
                 console.log(`Failed to update attendance records of users`);
+                logger.error(`Failed to update attendance records of users`);
                 return;
               }
             }
@@ -663,6 +674,7 @@ router.post(
         if (!insertResult.insertedCount) {
           res.json({ success: false, msg: "An error occured" });
           console.log("Failed to initialize attendance records");
+          logger.error(`Failed to initialize attendance records`);
           return;
         }
 
@@ -673,6 +685,7 @@ router.post(
           );
         if (!updateInitializedVariableResult.modifiedCount) {
           console.log("Error updating `initialized` variable");
+          logger.error(`Error updating 'initialized' variable`);
           res.json({ success: false, msg: "An error occured" });
           return;
         }
@@ -778,6 +791,7 @@ router.get(
       logger.error(err.message, { error: err });
       console.log("Failed to fetch attendance settings");
       console.error(err);
+      logger.error(`Failed to fetch attendance settings`);
       res.json({ success: false, msg: "An error occured" });
     }
   }
@@ -834,6 +848,7 @@ router.get(
     } catch (err) {
       logger.error(err.message, { error: err });
       console.log("Failed to fetch attendance status");
+      logger.error(`Failed to fetch attendance status`);
       console.error(err);
       res.json({ success: false, msg: "An error occured" });
     }
@@ -949,6 +964,7 @@ router.get(
     } catch (err) {
       logger.error(err.message, { error: err });
       console.log("Failed to fetch attendance overview");
+      logger.error(`Failed to fetch attendance overview`);
       console.error(err);
       res.json({ success: false, msg: "An error occured" });
     }
@@ -1024,6 +1040,7 @@ router.get(
         console.error(
           `Error ${attendanceRecords.code}: ${attendanceRecords.errmsg}`
         );
+        logger.error(`Error ${attendanceRecords.code}: ${attendanceRecords.errmsg}`);
         res.json({ success: false, msg: "An error occured" });
         return;
       }
@@ -1032,6 +1049,7 @@ router.get(
     } catch (err) {
       logger.error(err.message, { error: err });
       console.log("Failed to fetch attendance records");
+      logger.error(`Failed to fetch attendance records`);
       console.error(err);
       res.json({ success: false, msg: "An error occured" });
     }
@@ -1107,6 +1125,7 @@ router.patch(
     } catch (err) {
       logger.error(err.message, { error: err });
       console.log("Failed to fetch attendance records");
+      logger.error(`Failed to fetch attendance records`);
       console.error(err);
       res.json({ success: false, msg: "An error occured" });
     }
@@ -1152,6 +1171,7 @@ router.get(
           msg: "An error occured",
         });
         console.log("Failed to fetch attendance record");
+        logger.error(`Failed to fetch attendance record`);
         return;
       }
 
@@ -1162,6 +1182,7 @@ router.get(
     } catch (err) {
       logger.error(err.message, { error: err });
       console.log("Failed to fetch attendance record");
+      logger.error(`Failed to fetch attendance record`);
       console.error(err);
       res.json({ success: false, msg: "An error occured" });
     }
@@ -1214,6 +1235,7 @@ router.get(
           msg: "An error occured",
         });
         console.log("Failed to fetch attendance records");
+        logger.error(`Failed to fetch attendance records`);
         return;
       }
 
@@ -1237,6 +1259,7 @@ router.get(
     } catch (err) {
       logger.error(err.message, { error: err });
       console.log("Failed to fetch attendance records");
+      logger.error(`Failed to fetch attendance records`);
       console.error(err);
       res.json({ success: false, msg: "An error occured" });
     }

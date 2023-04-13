@@ -345,6 +345,7 @@ router.post(
 
       if (!Array.isArray(sectionDocs)) {
         console.error(`Error ${sectionDocs.code}: ${sectionDocs.errmsg}`);
+        logger.error(`Error ${sectionDocs.code}: ${sectionDocs.errmsg}`)
         res.json({ success: false, msg: "An error occured" });
         return;
       }
@@ -428,8 +429,10 @@ router.get(
               msg: "Requirement fetched",
               requirementDoc,
             });
+            return
           } else {
             res.json({ success: false, msg: "An error occured" });
+            return
           }
         }
       } else if (user.role === "student") {
@@ -536,6 +539,7 @@ router.patch(
             console.log(
               `Failed to update passedNum (number of students (to be) updated: ${userObjectIds.length})`
             );
+            logger.error(`Failed to update passedNum (number of students (to be) updated:  ${userObjectIds.length})`)
             res.json({ success: false, msg: "An error occured" });
           }
         } else {
@@ -670,8 +674,10 @@ router.get(
         });
         if (inventoryItem) {
           res.json({ success: true, inventoryItem });
+          return
         } else {
           res.json({ success: false, msg: "Item not found" });
+          return
         }
       } else if (mode === "all") {
         const cursor = inventoryCollection.find({});
@@ -884,6 +890,7 @@ router.patch(
 
         if (!decrementBorrowedItemsNumResult.modifiedCount) {
           console.error("Error decrementing borrowedItemsNum");
+          logger.error("Error decrementing borrowedItemsNum");
           res.json({ success: false, msg: "An error occured" });
           return;
         }
@@ -904,6 +911,7 @@ router.patch(
 
           if (!decrementItemsToBorrowNumResult.modifiedCount) {
             console.error("Error decrementing itemsToBorrowNum");
+            logger.error("Error decrementing itemsToBorrowNum");
             res.json({ success: false, msg: "An error occured" });
             return;
           }
@@ -1006,18 +1014,13 @@ router.patch(
             console.log(
               "Items num to be borrowed is greater than what is available"
             );
+            logger.error(`Items num to be borrowed is greater than what is available`)
             res.json({
               success: false,
               msg: "There are less available items than the requested number of items to be borrowed. Request cannot be approved.",
             });
             return;
           }
-
-          // res.json({
-          //   success: false,
-          //   msg: "Testing | Halt",
-          // });
-          // return;
 
           const findOneAndUpdateResult =
             await inventoryCollection.findOneAndUpdate(
@@ -1043,6 +1046,7 @@ router.patch(
             !findOneAndUpdateResult.value
           ) {
             console.error("Error approving borrow request");
+            logger.error("Error approving borrow request");
             res.json({ success: false, msg: "An error occured" });
             return;
           }
@@ -1063,6 +1067,7 @@ router.patch(
 
           if (!updateBorrowedItemsNumResult.modifiedCount) {
             console.error("Error incrementing borrowedItemsNum");
+            logger.error("Error incrementing borrowedItemsNum");
             res.json({ success: false, msg: "An error occured" });
             return;
           }
@@ -1277,6 +1282,7 @@ router.post(
 
         if (!Array.isArray(sectionDocs)) {
           console.error(`Error ${sectionDocs.code}: ${sectionDocs.errmsg}`);
+          logger.error(`Error ${sectionDocs.code}: ${sectionDocs.errmsg}`);
           res.json({ success: false, msg: "An error occured" });
           return;
         }
@@ -1515,6 +1521,7 @@ router.patch(
         res.json({ success: true, msg: "Scores updated" });
       } else {
         res.json({ success: false, msg: "An error occured" });
+        logger.error(`Error updating score of student with id ${lastStudentId}`)
         console.log(`Error updating score of student with id ${lastStudentId}`);
       }
     } catch (err) {
@@ -1675,16 +1682,16 @@ router.post(
   syncHandler,
   uploadPostImages.array("images"),
   async (req, res, next) => {
-    logger.debug(`post post middlware start ${req.body}`)
-
     if (req instanceof multer.MulterError) {
-      res.json({ success: false, msg: err.message });
+      res.json({ success: false, msg: req.message });
       return;
     }
-    //copyFileUsingStreams(req.file.path, `/var/www/garshs.com/client/public/posts/images/${req.file.filename}`)
 
-    res.json({success: false, msg: "Testing | Halt"})
-    return
+    if (req.files && Array.isArray(req.files) && req.files.length !== 0) {
+      for (let file of req.files) {
+        copyFileUsingStreams(file.path, `/var/www/garshs.com/client/public/posts/images/${file.filename}`)
+      }
+    }
 
     const { body, postAs } = req.body;
 
@@ -1720,20 +1727,20 @@ router.post(
     };
 
     try {
-      logger.debug(`start db connection`)
       const db = await connectToDB();
       const trackCollection = db.collection("track");
       if (req.files && Array.isArray(req.files) && req.files.length !== 0) {
         const imagesFilenames = req.files.map((obj) => obj.filename);
         doc = { ...doc, images: imagesFilenames };
 
-        logger.debug(`imagesFilenames ${imagesFilenames}`)
         console.log("imagesFilenames", imagesFilenames);
 
         const insertFilenamesResult = await trackCollection.updateOne(
           { name: "postsImagesFilenames" },
           { $push: { value: { $each: imagesFilenames } } }
         );
+
+        logger.debug(`insertFilenamesResult ${insertFilenamesResult}`)
 
         if (!insertFilenamesResult.modifiedCount) {
           res.json({ success: false, msg: "An error occured" });
@@ -1748,7 +1755,8 @@ router.post(
       const postsCollection = db.collection("posts");
 
       const insertResult = await postsCollection.insertOne(doc);
-      logger.debug(`post post ${insertResult}`)
+
+      logger.debug(`insertResult ${insertResult}`)
 
       if (insertResult.insertedId) {
         if (orgPost) {
@@ -1759,7 +1767,7 @@ router.post(
           );
           if (!updateCountResult.modifiedCount) {
             res.json({ success: false, msg: "An error occured" });
-            logger.debug(`(Add post) Failed to update org posts count ${updateCountResult}`)
+            logger.error(`(Add post) Failed to update org posts count ${updateCountResult}`)
             console.log(
               "(Add post) Failed to update org posts count",
               updateCountResult
@@ -1767,7 +1775,6 @@ router.post(
             return;
           }
         }
-        logger.debug(`get posted post`)
         const post = await postsCollection.findOne({
           _id: insertResult.insertedId,
         });
@@ -1848,6 +1855,8 @@ router.delete(
     const _id = req.query._id;
     const userId = req.user._id;
 
+    logger.debug(`_id ${_id}    userId ${userId}`)
+
     try {
       const db = await connectToDB();
       const postsCollection = db.collection(`posts`);
@@ -1860,6 +1869,8 @@ router.delete(
         res.json({ success: true, msg: "Post already deleted" });
         return;
       }
+
+      logger.debug(`postDoc ${JSON.stringify(postDoc)}`);
 
       let orgPost;
       if (
@@ -1878,6 +1889,7 @@ router.delete(
             if (err) {
               console.error(err);
               res.json({ success: false, msg: "An error occured" });
+              logger.error(`Failed to delete post image ${imageFilename}`)
               console.log(`Failed to delete post image ${imageFilename}`);
               return;
             }
@@ -1889,6 +1901,7 @@ router.delete(
             if (err) {
               console.error(err);
               res.json({ success: false, msg: "An error occured" });
+              logger.error(`Failed to delete post image ${imageFilename}`);
               console.log(`Failed to delete post image ${imageFilename}`);
               return;
             }
@@ -1908,6 +1921,7 @@ router.delete(
 
         if (!updateResult.modifiedCount) {
           res.json({ success: false, msg: "An error occured" });
+          logger.error(`Failed to remove image filenames from track`);
           console.log("Failed to remove image filenames from track");
           return;
         }
@@ -1917,6 +1931,8 @@ router.delete(
         _id: new ObjectId(_id),
         "author._id": userId,
       });
+
+      logger.debug(`deleteResult ${deleteResult}`)
 
       if (deleteResult.deletedCount) {
         if (orgPost) {
@@ -1928,7 +1944,8 @@ router.delete(
           if (!updateCountResult.modifiedCount) {
             res.json({ success: false, msg: "An error occured" });
             console.log("(Delete post) Failed to update org posts count");
-            return;B
+            logger.error(`(Delete post) Failed to update org posts count`);
+            return;
           }
         }
         res.json({ success: true, msg: "Post deleted" });
@@ -1985,6 +2002,7 @@ router.patch(
         if (!insertFilenamesResult.modifiedCount) {
           res.json({ success: false, msg: "An error occured" });
           console.log("Failed to add filenames to be tracked");
+          logger.error(`Failed to add filenames to be tracked`);
           return;
         }
       }
@@ -2015,6 +2033,7 @@ router.patch(
                 console.error(err);
                 res.json({ success: false, msg: "An error occured" });
                 console.log(`Failed to delete post image ${imageFilename}`);
+                logger.error(`Failed to delete post image ${imageFilename}`)
                 return;
               }
             }
@@ -2025,6 +2044,7 @@ router.patch(
               if (err) {
                 console.error(err);
                 res.json({ success: false, msg: "An error occured" });
+                logger.error(`Failed to delete post image ${imageFilename}`);
                 console.log(`Failed to delete post image ${imageFilename}`);
                 return;
               }
@@ -2040,6 +2060,7 @@ router.patch(
 
         if (!updateTrackResult.modifiedCount) {
           res.json({ success: false, msg: "An error occured" });
+          logger.error(`Failed to remove image filenames from track`);
           console.log("Failed to remove image filenames from track");
           return;
         }
@@ -2049,6 +2070,7 @@ router.patch(
         res.json({ success: true, msg: "Post updated successfully" });
       } else {
         console.log("no modification");
+        logger.error(`no modification`);
         res.json({ success: false, msg: "An error occured" });
       }
     } catch (err) {
@@ -2075,7 +2097,7 @@ function profilePicUploadDist(req, res, next) {
   uploadUserDist.single('imageFile')(req, res, function (err) {
     logger.debug("dist storer")
     if (err instanceof multer.MulterError) {
-      logger.debug("multer error")
+      logger.error("profilePicUploadDist | multer error")
       res.json({ success: false, msg: err.message });
       return;
     } else if (!req.file) {
@@ -2125,6 +2147,7 @@ router.post(
           console.log(
             "Failed to update hasProfilePic and ext of student in section"
           );
+          logger.error(`Failed to update hasProfilePic and ext of student in section`);
           res.json({ success: false, message: "An error occured" });
           return;
         }
@@ -2149,6 +2172,7 @@ router.post(
           console.log(
             "Failed to update hasProfilePic and ext of teaching admin in the sections"
           );
+          logger.error(`Failed to update hasProfilePic and ext of teaching admin in the sections`);
           res.json({ success: false, message: "An error occured" });
           return;
         }
@@ -2163,6 +2187,7 @@ router.post(
             console.log(
               "Failed to update hasProfilePic and ext of adviser in section"
             );
+            logger.error(`Failed to update hasProfilePic and ext of adviser in section`);
             res.json({ success: false, message: "An error occured" });
             return;
           }
@@ -2251,6 +2276,7 @@ router.delete(
           console.log(
             "Failed to update hasProfilePic and ext of student in section"
           );
+          logger.error(`Failed to update hasProfilePic and ext of student in section`);
           res.json({ success: false, message: "An error occured" });
           return;
         }
@@ -2267,6 +2293,7 @@ router.delete(
           console.log(
             "Failed to update hasProfilePic and ext of teaching admin in the sections"
           );
+          logger.error(`Failed to update hasProfilePic and ext of teaching admin in the sections`);
           res.json({ success: false, message: "An error occured" });
           return;
         }
@@ -2284,6 +2311,7 @@ router.delete(
             console.log(
               "Failed to update hasProfilePic and ext of adviser in section"
             );
+            logger.error(`Failed to update hasProfilePic and ext of adviser in section`);
             res.json({ success: false, message: "An error occured" });
             return;
           }

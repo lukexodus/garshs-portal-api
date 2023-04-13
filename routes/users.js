@@ -66,6 +66,7 @@ router.post("/login", async (req, res, next) => {
 
           if (!sectionDoc) {
             console.error("Failed to fetch subjects.");
+            logger.error(`Failed to fetch subjects.`);
             res.json({ success: false, msg: "An error occured" });
             return;
           }
@@ -309,6 +310,7 @@ router.post("/register", async (req, res, next) => {
         );
         if (!upsertResult.modifiedCount && !upsertResult.upsertedCount) {
           console.error("Failed to add student id to section document");
+          logger.error(`Failed to add student id to section document`);
           res.json({ success: false, msg: "An error occured" });
           return;
         }
@@ -330,6 +332,7 @@ router.post("/register", async (req, res, next) => {
           );
           if (!upsert2Result.modifiedCount && !upsert2Result.upsertedCount) {
             console.log("Failed to add student user to subjects collection");
+            logger.error(`Failed to add student user to subjects collection`);
             res.json({ success: false, msg: "An error occured" });
             errorOccured = true;
             break;
