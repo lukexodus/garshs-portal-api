@@ -240,6 +240,11 @@ router.post("/register", async (req, res, next) => {
             path.resolve(`/var/www/garshs.com/client/dist/user/qrcodes/${String(id)}.svg`)
           )
         );
+        qrSvg.pipe(
+          fs.createWriteStream(
+            path.resolve(`/var/www/garshs.com/client/public/user/qrcodes/${String(id)}.svg`)
+          )
+        );
 
         const attendanceSettingsCollection = db.collection(
           `${newUser.schoolYear}.attendance.settings`
@@ -830,6 +835,11 @@ router.patch(
         qrSvg.pipe(
           fs.createWriteStream(
             path.resolve(`/var/www/garshs.com/client/dist/user/qrcodes/${String(userID)}.svg`)
+          )
+        );
+        qrSvg.pipe(
+          fs.createWriteStream(
+            path.resolve(`/var/www/garshs.com/client/public/user/qrcodes/${String(userID)}.svg`)
           )
         );
 

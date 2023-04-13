@@ -23,6 +23,7 @@ const corsOptions = {
 };
 app.use(cors(corsOptions));
 
+//app.use(express.static('/var/www/garshs.com/client/dist'));
 app.use(express.static('/var/www/garshs.com/client/public'));
 
 app.use("/api/v1", require("./routes"));

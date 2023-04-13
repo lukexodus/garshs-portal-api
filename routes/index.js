@@ -16,7 +16,7 @@ const { ObjectId } = require("mongodb");
 const qr = require("qr-image");
 const fs = require("fs");
 const path = require("path");
-const { getFileExtension } = require("../lib/utils");
+const { getFileExtension, copyFileUsingStreams } = require("../lib/utils");
 const axios = require("axios");
 
 const multer = require("multer");
@@ -184,7 +184,6 @@ router.get("/announcements", async (req, res, next) => {
     const userId = req.query?._id;
 
     console.log("(announcements) fetch");
-    logger.debug(`(announcements) fetch ${JSON.stringify(req.query)}`);
 
     const db = await connectToDB();
     const usersCollection = db.collection(`users`);
@@ -248,13 +247,9 @@ router.get("/announcements", async (req, res, next) => {
       scopeInQuery.push("school");
     }
 
-    logger.debug(`query ${JSON.stringify(query)}`)
-
     const announcementsCollection = db.collection(`announcements`);
     const cursor = announcementsCollection.find(query);
     const announcements = await cursor.toArray();
-
-    logger.debug(`announcements ${JSON.stringify(announcements)}`)
 
     if (announcements) {
       res.json({
@@ -1650,30 +1645,13 @@ router.delete(
 
 const imageFilter = function (req, file, cb) {
   if (!file.originalname.match(/\.(jpg|JPG|jpeg|JPEG|png|PNG|gif|GIF)$/)) {
+    logger.debug("uploaded file not an image")
     return cb(new Error("Only image files are allowed"), false);
   }
   cb(null, true);
 };
 
-const userPicStorageDist = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, path.resolve("/var/www/garshs.com/client/dist/user"));
-  },
-  filename: function (req, file, cb) {
-    cb(null, `${String(req.user._id)}.${getFileExtension(file.originalname)}`);
-  },
-});
-
-const userPicStoragePublic = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, path.resolve("/var/www/garshs.com/client/public/user"));
-  },
-  filename: function (req, file, cb) {
-    cb(null, `${String(req.user._id)}.${getFileExtension(file.originalname)}`);
-  },
-});
-
-const postsImagesStorageDist = multer.diskStorage({
+const postsImagesStorage = multer.diskStorage({
   destination: function (req, file, cb) {
     cb(null, path.resolve("/var/www/garshs.com/client/dist/posts/images"));
   },
@@ -1682,48 +1660,11 @@ const postsImagesStorageDist = multer.diskStorage({
   },
 });
 
-const postsImagesStoragePublic = multer.diskStorage({
-  destination: function (req, file, cb) {
-    cb(null, path.resolve("/var/www/garshs.com/client/public/posts/images"));
-  },
-  filename: function (req, file, cb) {
-    cb(null, file.originalname);
-  },
-});
-
-const uploadPostImagesDist = multer({
-  storage: postsImagesStorageDist,
+const uploadPostImages = multer({
+  storage: postsImagesStorage,
   fileFilter: imageFilter,
   limits: { fieldSize: 100 * 1024 * 1024 },
 });
-
-const uploadPostImagesPublic = multer({
-  storage: postsImagesStoragePublic,
-  fileFilter: imageFilter,
-  limits: { fieldSize: 100 * 1024 * 1024 },
-});
-
-function uploadPostDist(req, res, next) {
-   uploadPostImagesDist.array("images")(req, res, function (err) {
-    if (err instanceof multer.MulterError) {
-      logger.debug("uploadPostImagesDist error")
-      res.json({ success: false, msg: err.message });
-      return;
-    }
-    next()
-  });
-}
-
-function uploadPostPublic(req, res, next) {
-   uploadPostImagesPublic.array("images")(req, res, function (err) {
-    if (err instanceof multer.MulterError) {
-      logger.debug("uploadPostImagesPublic error")
-      res.json({ success: false, msg: err.message });
-      return;
-    } 
-    next()
-  });
-}
 
 router.post(
   "/posts",
@@ -1732,10 +1673,18 @@ router.post(
     failureRedirect: "/auth",
   }),
   syncHandler,
-  uploadPostDist,
-  uploadPostPublic,
+  uploadPostImages.array("images"),
   async (req, res, next) => {
-    logger.debug("post post middlware start")
+    logger.debug(`post post middlware start ${req.body}`)
+
+    if (req instanceof multer.MulterError) {
+      res.json({ success: false, msg: err.message });
+      return;
+    }
+    //copyFileUsingStreams(req.file.path, `/var/www/garshs.com/client/public/posts/images/${req.file.filename}`)
+
+    res.json({success: false, msg: "Testing | Halt"})
+    return
 
     const { body, postAs } = req.body;
 
@@ -1771,12 +1720,14 @@ router.post(
     };
 
     try {
+      logger.debug(`start db connection`)
       const db = await connectToDB();
       const trackCollection = db.collection("track");
       if (req.files && Array.isArray(req.files) && req.files.length !== 0) {
         const imagesFilenames = req.files.map((obj) => obj.filename);
         doc = { ...doc, images: imagesFilenames };
 
+        logger.debug(`imagesFilenames ${imagesFilenames}`)
         console.log("imagesFilenames", imagesFilenames);
 
         const insertFilenamesResult = await trackCollection.updateOne(
@@ -1797,6 +1748,7 @@ router.post(
       const postsCollection = db.collection("posts");
 
       const insertResult = await postsCollection.insertOne(doc);
+      logger.debug(`post post ${insertResult}`)
 
       if (insertResult.insertedId) {
         if (orgPost) {
@@ -1815,6 +1767,7 @@ router.post(
             return;
           }
         }
+        logger.debug(`get posted post`)
         const post = await postsCollection.findOne({
           _id: insertResult.insertedId,
         });
@@ -1995,8 +1948,7 @@ router.patch(
   "/posts",
   passport.authenticate("admins", { session: false, failureRedirect: "/auth" }),
   syncHandler,
-  uploadPostDist,
-  uploadPostPublic,
+  uploadPostImages.array("images"),
   async (req, res, next) => {
     const { body, postAs, _id } = req.body;
     let { imagesToBeDeleted } = req.body;
@@ -2108,27 +2060,20 @@ router.patch(
   }
 );
 
+const userPicStorageDist = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, path.resolve("/var/www/garshs.com/client/dist/user"));
+  },
+  filename: function (req, file, cb) {
+    cb(null, `${String(req.user._id)}.${getFileExtension(file.originalname)}`);
+  },
+});
+
 const uploadUserDist = multer({ storage: userPicStorageDist, fileFilter: imageFilter });
-const uploadUserPublic = multer({ storage: userPicStoragePublic, fileFilter: imageFilter });
 
 function profilePicUploadDist(req, res, next) {
   uploadUserDist.single('imageFile')(req, res, function (err) {
     logger.debug("dist storer")
-    if (err instanceof multer.MulterError) {
-      logger.debug("multer error")
-      res.json({ success: false, msg: err.message });
-      return;
-    } else if (!req.file) {
-      res.json({ success: false, msg: 'Please upload a file' });
-      return;
-    }
-    next()
-  });
-}
-
-function profilePicUploadPublic(req, res, next) {
-  uploadUserPublic.single('imageFile')(req, res, function (err) {
-    logger.debug("public storer")
     if (err instanceof multer.MulterError) {
       logger.debug("multer error")
       res.json({ success: false, msg: err.message });
@@ -2149,11 +2094,12 @@ router.post(
   }),
   syncHandler,
   profilePicUploadDist,
-  profilePicUploadPublic,
   async function (req, res) {
     const ext = getFileExtension(req.file.originalname);
 
     try {
+      copyFileUsingStreams(req.file.path, `/var/www/garshs.com/client/public/user/${req.file.filename}`)
+
       const db = await connectToDB();
       const usersCollection = db.collection("users");
       const updateUserResult = await usersCollection.updateOne(
