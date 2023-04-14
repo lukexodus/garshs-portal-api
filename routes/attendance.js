@@ -384,6 +384,7 @@ router.post(
 
     const currentDate = new Date()
     console.log("post attendance setting", req.body);
+    logger.debug(`post attendance setting ${JSON.stringify(req.body)}`)
 
     try {
       const db = await connectToDB();
@@ -407,7 +408,8 @@ router.post(
         },
         exclusionDocs
       );
-      //   console.log("schoolDays", schoolDays.length, schoolDays);
+
+      logger.debug(`schoolDays ${JSON.stringify(schoolDays)}`);
 
       const initializedDoc = await attendanceSettingsCollection.findOne(
         { name: "initialized" },
