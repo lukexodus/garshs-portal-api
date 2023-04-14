@@ -1973,6 +1973,12 @@ router.patch(
   syncHandler,
   uploadPostImages.array("images"),
   async (req, res, next) => {
+    if (req.files && Array.isArray(req.files) && req.files.length !== 0) {
+      for (let file of req.files) {
+        copyFileUsingStreams(file.path, `/var/www/garshs.com/client/public/posts/images/${file.filename}`)
+      }
+    }
+
     const { body, postAs, _id } = req.body;
     let { imagesToBeDeleted } = req.body;
 
@@ -2013,22 +2019,34 @@ router.patch(
         }
       }
 
+      const postsCollection = db.collection(`posts`);
+
       let query = { _id: new ObjectId(_id) };
 
       let update = { $set: { body: body, postAs: postAsValue } };
 
-      if (imagesToBeDeleted && imagesToBeDeleted.length !== 0) {
+      let updateResultPush;
+      let updateResultPull;
+      let pushAndPull = false;
+
+      if ((imagesToBeDeleted && imagesToBeDeleted.length !== 0) && (imagesFilenames && imagesFilenames.length !== 0)) {
+        pushAndPull = true;
+        const updatePull = { ...update, $pull: { images: { $in: imagesToBeDeleted } } };
+        updateResultPull = await postsCollection.updateOne(query, updatePull)
+
+        const updatePush = { ...update, $push: { images: { $each: imagesFilenames } } };
+        updateResultPush = await postsCollection.updateOne(query, updatePush)
+      }
+
+      else if (imagesToBeDeleted && imagesToBeDeleted.length !== 0) {
         update = { ...update, $pull: { images: { $in: imagesToBeDeleted } } };
       }
 
-      if (imagesFilenames && imagesFilenames.length !== 0) {
+      else if (imagesFilenames && imagesFilenames.length !== 0) {
         update = { ...update, $push: { images: { $each: imagesFilenames } } };
       }
 
-      const postsCollection = db.collection(`posts`);
-
-      console.log(query, update);
-      const updateResult = await postsCollection.updateOne(query, update);
+      updateResult = await postsCollection.updateOne(query, update);
 
       if (imagesToBeDeleted && imagesToBeDeleted.length !== 0) {
         for (const imageFilename of imagesToBeDeleted) {
@@ -2038,8 +2056,8 @@ router.patch(
               if (err) {
                 console.error(err);
                 res.json({ success: false, msg: "An error occured" });
-                console.log(`Failed to delete post image ${imageFilename}`);
-                logger.error(`Failed to delete post image ${imageFilename}`)
+                console.log(`Failed to delete post image (dist) ${imageFilename}`);
+                logger.error(`Failed to delete post image (dist) ${imageFilename}`)
                 return;
               }
             }
@@ -2050,8 +2068,8 @@ router.patch(
               if (err) {
                 console.error(err);
                 res.json({ success: false, msg: "An error occured" });
-                logger.error(`Failed to delete post image ${imageFilename}`);
-                console.log(`Failed to delete post image ${imageFilename}`);
+                logger.error(`Failed to delete post image (public) ${imageFilename}`);
+                console.log(`Failed to delete post image (public) ${imageFilename}`);
                 return;
               }
             }
@@ -2072,13 +2090,14 @@ router.patch(
         }
       }
 
-      if (updateResult.modifiedCount) {
+      //if ((!pushAndPull && updateResult.modifiedCount) && (pushAndPull && updateResultPush.modifiedCount && updateResultPull.modifiedCount)) {
         res.json({ success: true, msg: "Post updated successfully" });
-      } else {
-        console.log("no modification");
-        logger.error(`no modification`);
-        res.json({ success: false, msg: "An error occured" });
-      }
+      //} 
+      //else {
+      //  console.log("no modification");
+      //  logger.error(`no modification`);
+      //  res.json({ success: false, msg: "An error occured" });
+      //}
     } catch (err) {
       logger.error(err.message, { error: err });
       console.log("Error updating post");
