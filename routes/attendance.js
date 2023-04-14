@@ -1070,15 +1070,16 @@ router.patch(
       const { _id, status, time, date, returnData } = req.body;
 
       console.log("(attendance records) patch", req.body);
+      logger.debug(`(attendance records) patch ${JSON.stringify(req.body)}`)
 
       const datePh = new Date(date);
 
       const dayCopyAfter = new Date(datePh);
       dayCopyAfter.setDate(dayCopyAfter.getDate() + 1);
-      //   dayCopyAfter.setHours(0, 0, 0, 0);
+      dayCopyAfter.setHours(0, 0, 0, 0);
       const dayCopyBefore = new Date(datePh);
       dayCopyBefore.setDate(dayCopyBefore.getDate() - 1);
-      //   dayCopyBefore.setHours(0, 0, 0, 0);
+      dayCopyBefore.setHours(0, 0, 0, 0);
 
       const db = await connectToDB();
       const attendanceCollection = db.collection(
@@ -1095,7 +1096,7 @@ router.patch(
       const updateResult = await attendanceCollection.updateOne(
         {
           userId: new ObjectId(_id),
-          "attendance.start": { $gt: dayCopyBefore, $lt: dayCopyAfter },
+          attendance: { $elemMatch: { start: { $gt: dayCopyBefore, $lt: dayCopyAfter } } }
         },
         update
       );
@@ -1107,7 +1108,6 @@ router.patch(
 
       let userDoc;
 
-      console.log("returnData");
       const usersCollection = db.collection("users");
       userDoc = await usersCollection.findOne(
         { _id: new ObjectId(_id) },
@@ -1162,7 +1162,9 @@ router.get(
       const recordDoc = await attendanceCollection.findOne(
         {
           userId: new ObjectId(_id),
-          "attendance.start": { $gt: dayCopyBefore, $lt: dayCopyAfter },
+          attendance: {
+            $elemMatch: { start: { $gt: dayCopyBefore, $lt: dayCopyAfter } },
+          }
         },
         { projection: { "attendance.$": 1, _id: 0 } }
       );
