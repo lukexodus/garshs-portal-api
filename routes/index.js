@@ -16,7 +16,7 @@ const { ObjectId } = require("mongodb");
 const qr = require("qr-image");
 const fs = require("fs");
 const path = require("path");
-const { getFileExtension, copyFileUsingStreams } = require("../lib/utils");
+const { getFileExtension, copyFileUsingStreams, extractFileName, getCurrentDateTimeString } = require("../lib/utils");
 const axios = require("axios");
 
 const multer = require("multer");
@@ -281,13 +281,13 @@ router.delete(
       const announcementsCollection = db.collection(`announcements`);
       const deleteResult = await announcementsCollection.deleteOne({
         _id: new ObjectId(_id),
-        "author._id": userId,
+        "author._id": new ObjectId(userId),
       });
 
       if (deleteResult.deletedCount) {
         res.json({ success: true, msg: "Announcement deleted" });
       } else {
-        res.json({ success: false, msg: "An error occured" });
+        res.json({ success: false, msg: "Announcement already deleted" });
       }
     } catch (err) {
       logger.error(err.message, { error: err });
@@ -1935,7 +1935,7 @@ router.delete(
 
       const deleteResult = await postsCollection.deleteOne({
         _id: new ObjectId(_id),
-        "author._id": userId,
+        "author._id": new ObjectId(userId),
       });
 
       logger.debug(`deleteResult ${deleteResult}`)
@@ -1991,9 +1991,6 @@ router.patch(
       postAsValue = JSON.parse(postAs);
     }
 
-    console.log("req.body", req.body);
-    console.log("req.files", req.files);
-
     try {
       const db = await connectToDB();
 
@@ -2025,6 +2022,7 @@ router.patch(
 
       let update = { $set: { body: body, postAs: postAsValue } };
 
+      let updateResult;
       let updateResultPush;
       let updateResultPull;
       let pushAndPull = false;
@@ -2046,7 +2044,9 @@ router.patch(
         update = { ...update, $push: { images: { $each: imagesFilenames } } };
       }
 
-      updateResult = await postsCollection.updateOne(query, update);
+      if (!pushAndPull) {
+        updateResult = await postsCollection.updateOne(query, update);
+      }
 
       if (imagesToBeDeleted && imagesToBeDeleted.length !== 0) {
         for (const imageFilename of imagesToBeDeleted) {
@@ -2629,6 +2629,345 @@ router.post(
       console.log("Failed to post report card")
       res.json({ success: false, msg: "An error occured" });
       next(err);
+    }
+  }
+);
+
+const lessonAttachmentsStorage = multer.diskStorage({
+  destination: function (req, file, cb) {
+    cb(null, path.resolve("/var/www/garshs.com/client/dist/lessons/attachments"));
+  },
+  filename: function (req, file, cb) {
+    cb(
+      null,
+      `${extractFileName(
+        file.originalname
+      )}_${getCurrentDateTimeString()}.${getFileExtension(file.originalname)}`
+    );
+  },
+});
+
+const uploadLessonAttachments = multer({
+  storage: lessonAttachmentsStorage,
+  limits: { fieldSize: 100 * 1024 * 1024 },
+});
+
+router.post(
+  "/lessons",
+  passport.authenticate("teaching", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  uploadLessonAttachments.array("attachments"),
+  async (req, res, next) => {
+    if (req instanceof multer.MulterError) {
+      res.json({ success: false, msg: req.message });
+      return;
+    }
+
+    const { title, subject, body } = req.body;
+
+    let author = {
+      _id: req.user._id,
+      firstName: req.user.firstName,
+      lastName: req.user.lastName,
+      hasProfilePic: req.user.hasProfilePic,
+    };
+
+    if (req.user.ext) {
+      author = { ...author, ext: req.user.ext };
+    }
+
+    let doc = {
+      title,
+      body,
+      subject: subject,
+      author,
+    };
+
+    if (req.files && Array.isArray(req.files) && req.files.length !== 0) {
+      for (let file of req.files) {
+        copyFileUsingStreams(file.path, `/var/www/garshs.com/client/public/lessons/attachments/${file.filename}`)
+      }
+
+      const lessonAttachmentsFilenames = req.files.map((obj) => obj.filename);
+      doc = { ...doc, attachments: lessonAttachmentsFilenames };
+    } else {
+      doc = { ...doc, attachments: [] };
+    }
+
+    try {
+      const db = await connectToDB();
+      const lessonsCollections = db.collection(`${subject}.lessons`);
+
+      const insertResult = await lessonsCollections.insertOne(doc);
+
+      if (insertResult.insertedId) {
+        res.json({ success: true, msg: "Lesson added" });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
+    } catch (err) {
+      console.log("Error adding lesson");
+      console.error(err);
+      res.json({ succes: false, msg: "Error adding lesson" });
+    }
+  }
+);
+
+router.get("/lessons", async (req, res, next) => {
+  const { subject } = req.query;
+
+  console.log("(lessons) fetch", req.query);
+
+  try {
+    const db = await connectToDB();
+    const lessonsCollection = db.collection(`${subject}.lessons`);
+    const lessons = await lessonsCollection
+      .find({}, { projection: { title: 1, author: 1 } })
+      .toArray();
+
+    if (lessons) {
+      res.json({
+        success: true,
+        msg: "Lessons fetched",
+        lessons,
+      });
+    } else {
+      res.json({ success: false, msg: "An error occured" });
+    }
+  } catch (err) {
+    console.log("Error fetching lessons");
+    console.error(err);
+    res.json({ succes: false, msg: "Error fetching lessons" });
+  }
+});
+
+router.get("/lesson", async (req, res, next) => {
+  const { subject, _id } = req.query;
+
+  console.log("(lesson) fetch", req.query);
+
+  try {
+    const db = await connectToDB();
+    const lessonsCollection = db.collection(`${subject}.lessons`);
+    const lesson = await lessonsCollection.findOne({ _id: new ObjectId(_id) });
+
+    if (lesson) {
+      res.json({
+        success: true,
+        msg: "Lessons fetched",
+        lesson,
+      });
+    } else {
+      res.json({ success: false, msg: "An error occured" });
+    }
+  } catch (err) {
+    console.log("Error fetching lesson");
+    console.error(err);
+    res.json({ succes: false, msg: "Error fetching lesson" });
+  }
+});
+
+router.delete(
+  "/lessons",
+  passport.authenticate("teaching", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  async (req, res, next) => {
+    const { _id, userId, subject } = req.query;
+    console.log(`(delete lesson)`, req.query);
+
+    try {
+      const db = await connectToDB();
+      const lessonsCollection = db.collection(`${subject}.lessons`);
+
+      const lessonDoc = await lessonsCollection.findOne(
+        { _id: new ObjectId(_id) },
+        { projection: { _id: 0, attachments: 1 } }
+      );
+      if (!lessonDoc) {
+        res.json({ success: true, msg: "Lesson already deleted" });
+        return;
+      }
+
+      for (const attachmentFilename of lessonDoc.attachments) {
+        fs.unlink(
+          path.resolve(
+            `/var/www/garshs.com/client/dist/lessons/attachments/${attachmentFilename}`
+          ),
+          (err) => {
+            if (err) {
+              console.error(err);
+              console.log(
+                `Failed to delete lesson attachment ${attachmentFilename}`
+              );
+              res.json({ success: false, msg: "An error occured" });
+              return;
+            }
+          }
+        );
+        fs.unlink(
+          path.resolve(
+            `/var/www/garshs.com/client/public/lessons/attachments/${attachmentFilename}`
+          ),
+          (err) => {
+            if (err) {
+              console.error(err);
+              console.log(
+                `Failed to delete lesson attachment ${attachmentFilename}`
+              );
+              res.json({ success: false, msg: "An error occured" });
+              return;
+            }
+          }
+        );
+      }
+
+      const deleteResult = await lessonsCollection.deleteOne({
+        _id: new ObjectId(_id),
+        "author._id": new ObjectId(userId),
+      });
+
+      if (deleteResult.deletedCount) {
+        res.json({ success: true, msg: "Lesson deleted" });
+      } else {
+        res.json({ success: false, msg: "An error occured" });
+      }
+    } catch (err) {
+      console.log("Error deleting lesson");
+      console.error(err);
+      res.json({ succes: false, msg: "An error occured" });
+    }
+  }
+);
+
+router.patch(
+  "/lessons",
+  passport.authenticate("teaching", {
+    session: false,
+    failureRedirect: "/auth",
+  }),
+  syncHandler,
+  uploadLessonAttachments.array("attachments"),
+  async (req, res, next) => {
+    if (req instanceof multer.MulterError) {
+      res.json({ success: false, msg: req.message });
+      return;
+    }
+
+    const { title, subject, body, _id } = req.body;
+    let { attachmentsToBeDeleted } = req.body;
+
+    if (attachmentsToBeDeleted) {
+      attachmentsToBeDeleted = JSON.parse(attachmentsToBeDeleted);
+    } else {
+      attachmentsToBeDeleted = null;
+    }
+
+    try {
+      const db = await connectToDB();
+
+      let attachmentsFilenames;
+
+      if (req.files && Array.isArray(req.files) && req.files.length !== 0) {
+        attachmentsFilenames = req.files.map((obj) => obj.filename);
+        for (let file of req.files) {
+          copyFileUsingStreams(file.path, `/var/www/garshs.com/client/public/lessons/attachments/${file.filename}`)
+        }
+      }
+
+      const lessonsCollection = db.collection(`${subject}.lessons`);
+
+      let updateResult;
+      let updateResultPush;
+      let updateResultPull;
+      let pushAndPull = false;
+
+      let query = { _id: new ObjectId(_id) };
+
+      let update = { $set: { title, body, subject } };
+
+      if (
+        attachmentsToBeDeleted &&
+        attachmentsToBeDeleted.length !== 0 &&
+        attachmentsFilenames &&
+        attachmentsFilenames.length !== 0
+      ) {
+        pushAndPull = true;
+        const updatePull = {
+          ...update,
+          $pull: { attachments: { $in: attachmentsToBeDeleted } },
+        };
+        updateResultPull = await lessonsCollection.updateOne(query, updatePull);
+
+        const updatePush = {
+          ...update,
+          $push: { attachments: { $each: attachmentsFilenames } },
+        };
+        updateResultPush = await lessonsCollection.updateOne(query, updatePush);
+      } else if (
+        attachmentsToBeDeleted &&
+        attachmentsToBeDeleted.length !== 0
+      ) {
+        update = {
+          ...update,
+          $pull: { attachments: { $in: attachmentsToBeDeleted } },
+        };
+      } else if (attachmentsFilenames && attachmentsFilenames.length !== 0) {
+        update = {
+          ...update,
+          $push: { attachments: { $each: attachmentsFilenames } },
+        };
+      }
+
+      if (!pushAndPull) {
+        updateResult = await lessonsCollection.updateOne(query, update);
+      }
+
+      if (attachmentsToBeDeleted && attachmentsToBeDeleted.length !== 0) {
+        for (const attachmentFilename of attachmentsToBeDeleted) {
+          fs.unlink(
+            path.resolve(
+              `/var/www/garshs.com/client/dist/lessons/attachments/${attachmentFilename}`
+            ),
+            (err) => {
+              if (err) {
+                console.error(err);
+                res.json({ success: false, msg: "An error occured" });
+                console.log(
+                  `Failed to delete lesson attachment ${attachmentFilename}`
+                );
+                return;
+              }
+            }
+          );
+          fs.unlink(
+            path.resolve(
+              `/var/www/garshs.com/client/public/lessons/attachments/${attachmentFilename}`
+            ),
+            (err) => {
+              if (err) {
+                console.error(err);
+                res.json({ success: false, msg: "An error occured" });
+                console.log(
+                  `Failed to delete lesson attachment ${attachmentFilename}`
+                );
+                return;
+              }
+            }
+          );
+        }
+      }
+
+      res.json({ success: true, msg: "Lesson updated successfully" });
+    } catch (err) {
+      console.log("Error updating lesson");
+      console.error(err);
+      res.json({ succes: false, msg: "Error updating lesson" });
     }
   }
 );
