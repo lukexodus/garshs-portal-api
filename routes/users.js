@@ -265,8 +265,8 @@ router.post("/register", async (req, res, next) => {
           const range = rangeDoc.value;
 
           const schoolDays = await getSchoolDays(newUser.schoolYear, {
-            from: range.from,
-            to: range.to,
+            start: range.start,
+            end: range.end,
           });
 
           const attendanceCollection = db.collection(
@@ -867,11 +867,12 @@ router.patch(
             { name: "range" },
             { projection: { value: 1, _id: 0 } }
           );
+
           const range = rangeDoc.value;
 
           const schoolDays = await getSchoolDays(userDoc.schoolYear, {
-            from: range.from,
-            to: range.to,
+            start: range.start,
+            end: range.end,
           });
 
           const attendanceCollection = db.collection(
@@ -885,7 +886,9 @@ router.patch(
             }),
           });
 
-          if (!insertResult.insertedCount) {
+          logger.debug(`insertResult ${JSON.stringify(insertResult)}`);
+
+          if (!insertResult.insertedId) {
             res.json({ success: false, msg: "An error occured" });
             console.log("Failed to initialize attendance records");
             logger.error(`Failed to initialize attendance records`);
@@ -1024,12 +1027,9 @@ router.delete(
           }
         );
 
-        console.log("sections", sections);
-        console.log("targetObjectIdsList", targetObjectIdsList);
-        console.log("updateResult.modifiedCount", updateResult.modifiedCount);
-
         if (!updateResult.modifiedCount) {
           console.log("Failed to remove user/s from sections collections");
+          logger.error(`Failed to remove user/s from sections collections`);
           res.json({ success: false, msg: "An error occured" });
           return;
         }
@@ -1047,6 +1047,7 @@ router.delete(
             `Error ${updateStudentsNumResult.code}: ${updateStudentsNumResult.errmsg}`
           );
           console.log("Failed to update studentsNum");
+          logger.error(`Error ${updateStudentsNumResult.code}: ${updateStudentsNumResult.errmsg}`);
           res.json({ success: false, msg: "An error occured" });
           return;
         }
@@ -1139,6 +1140,7 @@ router.delete(
           );
           if (!update2Result.matchedCount && !update2Result.modifiedCount) {
             console.log("Failed to remove admins as advisers");
+            logger.error(`Failed to remove admins as advisers`);
             res.json({ success: false, msg: "An error occured" });
             return;
           }
@@ -1163,6 +1165,7 @@ router.delete(
           );
           if (!updateResult.matchedCount && !updateResult.modifiedCount) {
             console.log("Failed to remove admins as subject teachers");
+            logger.error(`Failed to remove admins as subject teachers`);
             res.json({ success: false, msg: "An error occured" });
             return;
           }
@@ -1172,9 +1175,11 @@ router.delete(
           });
           const sectionsObjects = await cursor.toArray();
           for (let sectionObject of sectionsObjects) {
-            for (const objectId of sectionObject.students) {
-              if (!involvedObjectIdsList.includes(objectId)) {
-                involvedObjectIdsList.push(objectId);
+            if (sectionObject.students) {
+              for (const studentDoc of sectionObject.students) {
+                if (!involvedObjectIdsList.includes(studentDoc._id)) {
+                  involvedObjectIdsList.push(studentDoc._id);
+                }
               }
             }
           }
@@ -1187,6 +1192,7 @@ router.delete(
             console.log(
               "Failed to remove involved users from subjects collection"
             );
+            logger.error(`Failed to remove involved users from subjects collection`);
             res.json({ success: false, msg: "An error occured" });
             return;
           }
@@ -1195,33 +1201,53 @@ router.delete(
             { _id: { $in: involvedObjectIdsList } },
             { $set: { logoutRequired: true } }
           );
+
           if (!update4Result.modifiedCount) {
             console.log("Failed to require logout from involved users");
+            logger.error(`Failed to require logout from involved users`);
             res.json({ success: false, msg: "An error occured" });
             return;
           }
 
           for (const section of Object.keys(sectionsTabulationSubjects)) {
             for (const subject of sectionsTabulationSubjects[section]) {
-              const requirementsCollection = db.collection(
-                `${await getSchoolYear()}.${section}.${subject}.requirements`
-              );
-              const dropResult = await requirementsCollection.drop();
-              if (!dropResult) {
-                console.log("Failed to remove requirements");
-                res.json({ success: false, msg: "An error occured" });
-                return;
+              const requirementsCollectionExists = await db
+                .listCollections({
+                  name: `${await getSchoolYear()}.${section}.${subject}.requirements`,
+                })
+                .hasNext();
+
+              if (requirementsCollectionExists) {
+                const requirementsCollection = db.collection(
+                  `${await getSchoolYear()}.${section}.${subject}.requirements`
+                );
+                const dropResult = await requirementsCollection.drop();
+                if (!dropResult) {
+                  console.log("Failed to remove requirements");
+                  logger.error(`Failed to remove requirements`);
+                  res.json({ success: false, msg: "An error occured" });
+                  return;
+                }
               }
 
-              const activitiesCollection = db.collection(
-                `${await getSchoolYear()}.${section}.${subject}.activities`
-              );
-              const dropActivitiesCollectionResult =
-                await activitiesCollection.drop();
-              if (!dropActivitiesCollectionResult) {
-                console.log("Failed to remove activities");
-                res.json({ success: false, msg: "An error occured" });
-                return;
+              const activitiesCollectionExists = await db
+                .listCollections({
+                  name: `${await getSchoolYear()}.${section}.${subject}.activities`,
+                })
+                .hasNext();
+
+              if (activitiesCollectionExists) {
+                const activitiesCollection = db.collection(
+                  `${await getSchoolYear()}.${section}.${subject}.activities`
+                );
+                const dropActivitiesCollectionResult =
+                  await activitiesCollection.drop();
+                if (!dropActivitiesCollectionResult) {
+                  console.log("Failed to remove activities");
+                  logger.error(`Failed to remove activities`);
+                  res.json({ success: false, msg: "An error occured" });
+                  return;
+                }
               }
             }
           }

@@ -330,10 +330,6 @@ router.post(
       const sectionsCollection = db.collection(
         `${req.user.schoolYear}.sections`
       );
-      // const sectionDoc = await sectionsCollection.findOne(
-      //   { section: section },
-      //   { projection: { students: 1, _id: 0 } }
-      // );
 
       const sectionDocs = await sectionsCollection
         .aggregate([
