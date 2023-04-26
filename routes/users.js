@@ -264,10 +264,14 @@ router.post("/register", async (req, res, next) => {
           );
           const range = rangeDoc.value;
 
+logger.debug(`range ${JSON.stringify(range)}`);
+
           const schoolDays = await getSchoolDays(newUser.schoolYear, {
             start: range.start,
             end: range.end,
           });
+
+          logger.debug(`schoolDays ${JSON.stringify(schoolDays)}`);
 
           const attendanceCollection = db.collection(
             `${newUser.schoolYear}.attendance`
@@ -280,9 +284,10 @@ router.post("/register", async (req, res, next) => {
             }),
           });
 
-          if (!insertResult.insertedCount) {
+          if (!insertResult.insertedId) {
             res.json({ success: false, msg: "An error occured" });
             console.log("Failed to initialize attendance records");
+            logger.error(`Failed to initialize attendance records | insertResult ${JSON.stringify(insertResult)}`);
             return;
           }
         }
@@ -1030,8 +1035,8 @@ router.delete(
         if (!updateResult.modifiedCount) {
           console.log("Failed to remove user/s from sections collections");
           logger.error(`Failed to remove user/s from sections collections`);
-          res.json({ success: false, msg: "An error occured" });
-          return;
+          //res.json({ success: false, msg: "An error occured" });
+          //return;
         }
 
         const updateStudentsNumResult = await sectionsCollection
