@@ -1076,10 +1076,13 @@ router.patch(
 
       const dayCopyAfter = new Date(datePh);
       dayCopyAfter.setDate(dayCopyAfter.getDate() + 1);
-      dayCopyAfter.setHours(0, 0, 0, 0);
+      //dayCopyAfter.setHours(0, 0, 0, 0);
       const dayCopyBefore = new Date(datePh);
       dayCopyBefore.setDate(dayCopyBefore.getDate() - 1);
-      dayCopyBefore.setHours(0, 0, 0, 0);
+      //dayCopyBefore.setHours(0, 0, 0, 0);
+
+      logger.debug(`dayCopyBefore ${dayCopyBefore}`);
+      logger.debug(`dayCopyAfter ${dayCopyAfter}`);
 
       const db = await connectToDB();
       const attendanceCollection = db.collection(
@@ -1092,6 +1095,10 @@ router.patch(
       }
 
       let update = { $set: setData };
+
+      if (!status) {
+        update = {...update, $unset: {"attendance.$.time": 1}}
+      }
 
       const updateResult = await attendanceCollection.updateOne(
         {
