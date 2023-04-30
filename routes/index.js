@@ -488,7 +488,7 @@ router.patch(
   passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
   syncHandler,
   async (req, res, next) => {
-    const { requirementId, userId, userIds, mode, subject, section } = req.body;
+    const { requirementId, userId, userIds, mode, subject, section, passedDateTime } = req.body;
 
     try {
       const db = await connectToDB();
@@ -506,7 +506,12 @@ router.patch(
             _id: requirementObjectId,
             statusReport: { $elemMatch: { _id: userObjectId } },
           },
-          { $set: { "statusReport.$.passed": true } }
+          {
+            $set: {
+              "statusReport.$.passed": true,
+              "statusReport.$.passedDateTime": new Date(passedDateTime),
+            },
+          }
         );
 
         if (updateResult.modifiedCount) {
