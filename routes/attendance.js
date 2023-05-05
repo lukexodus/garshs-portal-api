@@ -877,6 +877,8 @@ router.get(
       dayCopy1After.setDate(dayCopy1After.getDate() + 1);
       dayCopy2Before.setDate(dayCopy2Before.getDate() - 1);
 
+      logger.debug(`${JSON.stringify(dayCopy2Before)} ${JSON.stringify(currentDate)} ${JSON.stringify(dayCopy1After)}`);
+
       const db = await connectToDB();
       const attendanceCollection = db.collection(
         `${req.user.schoolYear}.attendance`

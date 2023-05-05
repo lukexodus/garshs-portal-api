@@ -1,24 +1,22 @@
 const { connectToDB } = require("./config/database");
 
 const placesToAdd = [
-  { value: "11-krypton", name: "11-Krypton" },
-  { value: "11-mercury", name: "11-Mercury" },
-  { value: "11-neon", name: "11-Neon" },
-  { value: "11-oxygen", name: "11-Oxygen" },
-  { value: "11-radon", name: "11-Radon" },
-  { value: "12-gold", name: "12-Gold" },
-  { value: "12-platinum", name: "12-Platinum" },
-  { value: "12-silver", name: "12-Silver" },
-  { value: "12-titanium", name: "12-Titanium" },
-  { value: "12-tungsten", name: "12-Tungsten" },
-  { value: "facultyRoom", name: "Faculty Room" },
-  { value: "canteen", name: "Canteen" },
-  { value: "guardHouse", name: "Guard House" }
+  { value: "ABMSA1n", name: "ABM Storage Area Level 1 North" },
+  { value: "ABMSA1s", name: "ABM Storage Area Level 1 South" },
+  { value: "ABMSA2", name: "ABM Storage Area Level 2" },
+  { value: "ABMSA3", name: "ABM Storage Area Level 3" },
+  { value: "adminOffice", name: "Admin Office" },
+  { value: "principalsOffice", name: "Principal's Office" },
+  { value: "STEMCR1", name: "STEM Comfort Room Level 1" },
+  { value: "STEMCR2", name: "STEM Comfort Room Level 2" },
+  { value: "ABMCR1n", name: "ABM Comfort Room Level 1 North" },
+  { value: "ABMCR1s", name: "ABM Comfort Room Level 1 South" },
+  { value: "ABMCR2", name: "ABM Comfort Room Level 2" },
+  { value: "ABMCR3", name: "ABM Comfort Room Level 3" },
+  { value: "coveredCourt", name: "Covered Court" },
 ];
 
 async function addPlaces() {
-  //const placesToAdd = [];
-
   const db = await connectToDB();
   const variablesCollection = db.collection("variables");
   //const sectionsVariableDoc = await variablesCollection.findOne({
