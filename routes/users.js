@@ -238,12 +238,16 @@ router.post("/register", async (req, res, next) => {
         const qrSvg = qr.image(String(id), { type: "svg" });
         qrSvg.pipe(
           fs.createWriteStream(
-            path.resolve(`/var/www/garshs.com/client/dist/user/qrcodes/${String(id)}.svg`)
+            path.resolve(
+              `/var/www/garshs.com/client/dist/user/qrcodes/${String(id)}.svg`
+            )
           )
         );
         qrSvg.pipe(
           fs.createWriteStream(
-            path.resolve(`/var/www/garshs.com/client/public/user/qrcodes/${String(id)}.svg`)
+            path.resolve(
+              `/var/www/garshs.com/client/public/user/qrcodes/${String(id)}.svg`
+            )
           )
         );
 
@@ -264,14 +268,10 @@ router.post("/register", async (req, res, next) => {
           );
           const range = rangeDoc.value;
 
-logger.debug(`range ${JSON.stringify(range)}`);
-
           const schoolDays = await getSchoolDays(newUser.schoolYear, {
             start: range.start,
             end: range.end,
           });
-
-          logger.debug(`schoolDays ${JSON.stringify(schoolDays)}`);
 
           const attendanceCollection = db.collection(
             `${newUser.schoolYear}.attendance`
@@ -287,7 +287,11 @@ logger.debug(`range ${JSON.stringify(range)}`);
           if (!insertResult.insertedId) {
             res.json({ success: false, msg: "An error occured" });
             console.log("Failed to initialize attendance records");
-            logger.error(`Failed to initialize attendance records | insertResult ${JSON.stringify(insertResult)}`);
+            logger.error(
+              `Failed to initialize attendance records | insertResult ${JSON.stringify(
+                insertResult
+              )}`
+            );
             return;
           }
         }
@@ -420,7 +424,6 @@ logger.debug(`range ${JSON.stringify(range)}`);
   } catch (err) {
     logger.error(err.message, { error: err });
     res.json({ success: false, msg: "An error occured" });
-    next(err);
   }
 });
 
@@ -446,7 +449,6 @@ router.get(
     } catch (err) {
       logger.error(err.message, { error: err });
       res.json({ success: false, msg: "An error occured" });
-      next(err);
     }
   }
 );
@@ -482,7 +484,6 @@ router.post(
       } else {
         logger.error(err.message, { error: err });
         res.json({ success: false, msg: "An error occured" });
-        next(err);
       }
     }
   }
@@ -510,7 +511,6 @@ router.delete(
     } catch (err) {
       logger.error(err.message, { error: err });
       res.json({ success: false, msg: "An error occured" });
-      next(err);
     }
   }
 );
@@ -548,8 +548,7 @@ router.get(
     } catch (err) {
       logger.error(err.message, { error: err });
       res.json({ success: false, msg: "An error occured" });
-      console.log(err);
-      next(err);
+      console.error(err);
     }
   }
 );
@@ -680,7 +679,9 @@ router.patch(
             console.log(
               "Failed to add involved users to subjects collection (subject docs not initialized)"
             );
-            logger.error(`Failed to add involved users to subjects collection (subject docs not initialized)`);
+            logger.error(
+              `Failed to add involved users to subjects collection (subject docs not initialized)`
+            );
             res.json({ success: false, msg: "An error occured" });
             return;
           }
@@ -832,7 +833,9 @@ router.patch(
             console.error(
               "Error updating sections collection (subject classes)"
             );
-            logger.error(`Error updating sections collection (subject classes)`);
+            logger.error(
+              `Error updating sections collection (subject classes)`
+            );
             res.json({ success: false, msg: "An error occured" });
             return;
           }
@@ -848,12 +851,20 @@ router.patch(
         const qrSvg = qr.image(String(userID), { type: "svg" });
         qrSvg.pipe(
           fs.createWriteStream(
-            path.resolve(`/var/www/garshs.com/client/dist/user/qrcodes/${String(userID)}.svg`)
+            path.resolve(
+              `/var/www/garshs.com/client/dist/user/qrcodes/${String(
+                userID
+              )}.svg`
+            )
           )
         );
         qrSvg.pipe(
           fs.createWriteStream(
-            path.resolve(`/var/www/garshs.com/client/public/user/qrcodes/${String(userID)}.svg`)
+            path.resolve(
+              `/var/www/garshs.com/client/public/user/qrcodes/${String(
+                userID
+              )}.svg`
+            )
           )
         );
 
@@ -891,8 +902,6 @@ router.patch(
             }),
           });
 
-          logger.debug(`insertResult ${JSON.stringify(insertResult)}`);
-
           if (!insertResult.insertedId) {
             res.json({ success: false, msg: "An error occured" });
             console.log("Failed to initialize attendance records");
@@ -908,7 +917,6 @@ router.patch(
     } catch (err) {
       logger.error(err.message, { error: err });
       res.json({ success: false, msg: "An error occured" });
-      next(err);
     }
   }
 );
@@ -934,7 +942,6 @@ router.delete(
     } catch (err) {
       logger.error(err.message, { error: err });
       res.json({ success: false, msg: "An error occured" });
-      next(err);
     }
   }
 );
@@ -1035,8 +1042,8 @@ router.delete(
         if (!updateResult.modifiedCount) {
           console.log("Failed to remove user/s from sections collections");
           logger.error(`Failed to remove user/s from sections collections`);
-          //res.json({ success: false, msg: "An error occured" });
-          //return;
+          res.json({ success: false, msg: "An error occured" });
+          return;
         }
 
         const updateStudentsNumResult = await sectionsCollection
@@ -1052,7 +1059,9 @@ router.delete(
             `Error ${updateStudentsNumResult.code}: ${updateStudentsNumResult.errmsg}`
           );
           console.log("Failed to update studentsNum");
-          logger.error(`Error ${updateStudentsNumResult.code}: ${updateStudentsNumResult.errmsg}`);
+          logger.error(
+            `Error ${updateStudentsNumResult.code}: ${updateStudentsNumResult.errmsg}`
+          );
           res.json({ success: false, msg: "An error occured" });
           return;
         }
@@ -1197,7 +1206,9 @@ router.delete(
             console.log(
               "Failed to remove involved users from subjects collection"
             );
-            logger.error(`Failed to remove involved users from subjects collection`);
+            logger.error(
+              `Failed to remove involved users from subjects collection`
+            );
             res.json({ success: false, msg: "An error occured" });
             return;
           }
@@ -1259,6 +1270,14 @@ router.delete(
         }
       }
 
+      const attendanceCollection = db.collection(
+        `${req.user.schoolYear}.attendance`
+      );
+      const deleteAttendanceRecordsResult =
+        await attendanceCollection.deleteMany({
+          userId: { $in: targetObjectIdsList },
+        });
+
       const deleteResult = await usersCollection.deleteMany({
         _id: { $in: targetObjectIdsList },
       });
@@ -1271,7 +1290,6 @@ router.delete(
     } catch (err) {
       logger.error(err.message, { error: err });
       res.json({ success: false, msg: "An error occured" });
-      next(err);
     }
   }
 );
@@ -1413,7 +1431,6 @@ router.post("/reset-password", async (req, res, next) => {
     logger.error(err.message, { error: err });
     res.json({ success: false, msg: "An error occured" });
     console.log(err);
-    next(err);
   }
 });
 

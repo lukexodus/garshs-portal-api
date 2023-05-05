@@ -14,8 +14,6 @@ const { syncHandler } = require("../lib/middlewares");
 const { iterateDates, isSameDate } = require("../lib/utils");
 const { logger } = require("../config/logger");
 
-logger.debug("attendance middlewares start");
-
 router.post(
   "/exclusions",
   passport.authenticate("educators", {
@@ -409,7 +407,6 @@ router.post(
         exclusionDocs
       );
 
-      logger.debug(`schoolDays ${JSON.stringify(schoolDays)}`);
 
       const initializedDoc = await attendanceSettingsCollection.findOne(
         { name: "initialized" },
@@ -875,8 +872,9 @@ router.get(
       const dayCopy1After = new Date(currentDate);
       const dayCopy2Before = new Date(currentDate);
       dayCopy1After.setDate(dayCopy1After.getDate() + 1);
+      // dayCopy1After.setHours(8, 0, 0, 0);
       dayCopy2Before.setDate(dayCopy2Before.getDate() - 1);
-
+      // dayCopy2Before.setHours(8, 0, 0, 0);
       logger.debug(`${JSON.stringify(dayCopy2Before)} ${JSON.stringify(currentDate)} ${JSON.stringify(dayCopy1After)}`);
 
       const db = await connectToDB();
@@ -1069,7 +1067,7 @@ router.patch(
   syncHandler,
   async (req, res, next) => {
     try {
-      const { _id, status, time, date, returnData } = req.body;
+      const { _id, status, time, date } = req.body;
 
       console.log("(attendance records) patch", req.body);
       logger.debug(`(attendance records) patch ${JSON.stringify(req.body)}`)
@@ -1099,13 +1097,15 @@ router.patch(
       let update = { $set: setData };
 
       if (!status) {
-        update = {...update, $unset: {"attendance.$.time": 1}}
+        update = { ...update, $unset: { "attendance.$.time": 1 } };
       }
 
       const updateResult = await attendanceCollection.updateOne(
         {
           userId: new ObjectId(_id),
-          attendance: { $elemMatch: { start: { $gt: dayCopyBefore, $lt: dayCopyAfter } } }
+          attendance: {
+            $elemMatch: { start: { $gt: dayCopyBefore, $lt: dayCopyAfter } },
+          },
         },
         update
       );
@@ -1173,7 +1173,7 @@ router.get(
           userId: new ObjectId(_id),
           attendance: {
             $elemMatch: { start: { $gt: dayCopyBefore, $lt: dayCopyAfter } },
-          }
+          },
         },
         { projection: { "attendance.$": 1, _id: 0 } }
       );
