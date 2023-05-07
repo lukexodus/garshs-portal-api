@@ -1067,7 +1067,7 @@ router.patch(
   syncHandler,
   async (req, res, next) => {
     try {
-      const { _id, status, time, date, returnData } = req.body;
+      const { _id, status, time, date } = req.body;
 
       console.log("(attendance records) patch", req.body);
       logger.debug(`(attendance records) patch ${JSON.stringify(req.body)}`)
@@ -1097,13 +1097,15 @@ router.patch(
       let update = { $set: setData };
 
       if (!status) {
-        update = {...update, $unset: {"attendance.$.time": 1}}
+        update = { ...update, $unset: { "attendance.$.time": 1 } };
       }
 
       const updateResult = await attendanceCollection.updateOne(
         {
           userId: new ObjectId(_id),
-          attendance: { $elemMatch: { start: { $gt: dayCopyBefore, $lt: dayCopyAfter } } }
+          attendance: {
+            $elemMatch: { start: { $gt: dayCopyBefore, $lt: dayCopyAfter } },
+          },
         },
         update
       );
@@ -1171,7 +1173,7 @@ router.get(
           userId: new ObjectId(_id),
           attendance: {
             $elemMatch: { start: { $gt: dayCopyBefore, $lt: dayCopyAfter } },
-          }
+          },
         },
         { projection: { "attendance.$": 1, _id: 0 } }
       );
