@@ -13,12 +13,20 @@ const generateUserQrCodes = async () => {
     const qrSvg = qr.image(String(userDoc._id), { type: "svg" });
     qrSvg.pipe(
       fs.createWriteStream(
-        path.resolve(`/var/www/garshs.com/client/dist/user/qrcodes/${String(userDoc._id)}.svg`)
+        path.resolve(
+          `/var/www/garshs.com/client/dist/user/qrcodes/${String(
+            userDoc._id
+          )}.svg`
+        )
       )
     );
     qrSvg.pipe(
       fs.createWriteStream(
-        path.resolve(`/var/www/garshs.com/client/public/user/qrcodes/${String(userDoc._id)}.svg`)
+        path.resolve(
+          `/var/www/garshs.com/client/public/user/qrcodes/${String(
+            userDoc._id
+          )}.svg`
+        )
       )
     );
   }
