@@ -5,3 +5,5 @@ client/public/
 config/config.js
 package-lock.json
 *.log
+
+*.Identifier
