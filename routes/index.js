@@ -555,6 +555,7 @@ try {
     storage: requirementFilesStorage,
     limits: { fieldSize: 100 * 1024 * 1024 },
   });
+
   router.patch(
     "/requirements",
     passport.authenticate("user", { session: false, failureRedirect: "/auth" }),
@@ -792,6 +793,7 @@ try {
       } catch (err) {
         logger.error(err.message, { error: err });
         console.log("Error updating requirement");
+        console.error(err);
         res.json({ succes: false, msg: "Error updating requirement" });
       }
     }
@@ -855,6 +857,7 @@ try {
         }
       } catch (err) {
         logger.error(err.message, { error: err });
+        console.error(err);
         console.log("Error deleting requirement");
         res.json({ succes: false, msg: "Error deleting requirement" });
       }
@@ -1608,6 +1611,7 @@ try {
       } catch (err) {
         logger.error(err.message, { error: err });
         console.log("Error adding activity");
+        console.error(err);
         res.json({ succes: false, msg: "Error adding activity" });
       }
     }
@@ -2254,7 +2258,12 @@ try {
         }
 
         let trackCollection;
-        if (orgPost || (postDoc.images && postDoc.images.length !== 0)) {
+        if (
+          orgPost ||
+          (postDoc.images &&
+            Array.isArray(postDoc.images) &&
+            postDoc.images.length !== 0)
+        ) {
           trackCollection = db.collection(`track`);
         }
         if (postDoc.images && postDoc.images.length !== 0) {
@@ -2530,7 +2539,6 @@ try {
         );
 
         let sectionsCollection;
-
         if (req.user.role === "student") {
           sectionsCollection = db.collection(`${req.user.schoolYear}.sections`);
           const updateSectionResult = await sectionsCollection.updateOne(
@@ -2919,8 +2927,6 @@ try {
 
         const subjects = sectionDoc.subjects;
 
-        console.log("sectionDoc", sectionDoc);
-
         if (sectionDoc) {
           res.json({
             success: true,
@@ -3141,7 +3147,6 @@ try {
       res.json({ succes: false, msg: "Error fetching lessons" });
     }
   });
-
   router.get("/lesson", async (req, res, next) => {
     const { subject, _id } = req.query;
 

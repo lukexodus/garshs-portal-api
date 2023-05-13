@@ -204,21 +204,36 @@ router.post("/register", async (req, res, next) => {
           msg: "LRN is not registered in the school. If this is a mistake, please inform the school admins.",
         });
         return;
-      } else {
-        findQuery = { $or: [{ email: newUser.email }, { lrn: newUser.lrn }] };
       }
 
-      const findUserResult = await usersCollection.findOne(findQuery, {
-        projection: { _id: 1 },
-      });
+      const findUserResult = await usersCollection.findOne(
+        { lrn: newUser.lrn },
+        {
+          projection: { _id: 1 },
+        }
+      );
 
       if (findUserResult) {
         res.json({
           success: false,
-          msg: "An account is already registered with the inputted LRN/email",
+          msg: "An account is already registered with the inputted LRN",
         });
         return;
       }
+    }
+    const findUserResult = await usersCollection.findOne(
+      { email: newUser.email },
+      {
+        projection: { _id: 1 },
+      }
+    );
+
+    if (findUserResult) {
+      res.json({
+        success: false,
+        msg: "An account is already registered with the inputted email",
+      });
+      return;
     }
 
     console.log("Adding user...");
@@ -1130,6 +1145,15 @@ router.delete(
         if (noStudentsRemovedFromActivities) {
           console.log("No students removed from the activities");
         }
+
+        for (const section of sections) {
+          const reportCardsCollection = db.collection(
+            `${await getSchoolYear()}.${section}.reportCards`
+          );
+          const deleteReportCardResult = await reportCardsCollection.deleteMany(
+            { studentId: { $in: targetObjectIdsList } }
+          );
+        }
       } else if (category === "admin") {
         const involvedObjectIdsList = [];
         const sectionsTabulationSubjects = JSON.parse(
@@ -1144,7 +1168,6 @@ router.delete(
           const objectId = new ObjectId(userDoc._id);
 
           targetObjectIdsList.push(objectId);
-          involvedObjectIdsList.push(objectId);
         }
 
         if (someAreAdvisers) {
@@ -1431,7 +1454,6 @@ router.post("/reset-password", async (req, res, next) => {
     logger.error(err.message, { error: err });
     res.json({ success: false, msg: "An error occured" });
     console.log(err);
-    next(err);
   }
 });
 
