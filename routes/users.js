@@ -1858,7 +1858,20 @@ router.delete(
 
       if (req.user.hasProfilePic) {
         fs.unlink(
-          path.resolve(`./client/public/user/${req.user._id}.${req.user.ext}`),
+          path.resolve(
+            `/var/www/garshs.com/client/dist/user/${req.user._id}.${req.user.ext}`
+          ),
+          (err) => {
+            if (err) {
+              console.error(err);
+              return;
+            }
+          }
+        );
+        fs.unlink(
+          path.resolve(
+            `/var/www/garshs.com/client/public/user/${req.user._id}.${req.user.ext}`
+          ),
           (err) => {
             if (err) {
               console.error(err);
