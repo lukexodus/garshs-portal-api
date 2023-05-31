@@ -193,18 +193,18 @@ router.post("/register", async (req, res, next) => {
     const usersCollection = db.collection("users");
     if (role === "student") {
       const LRNsCollection = db.collection("LRNs");
-      const findLRNResult = await LRNsCollection.findOne(
-        { _id: newUser.lrn },
-        { projection: { _id: 1 } }
-      );
+      // const findLRNResult = await LRNsCollection.findOne(
+      //   { _id: newUser.lrn },
+      //   { projection: { _id: 1 } }
+      // );
 
-      if (!findLRNResult) {
-        res.json({
-          success: false,
-          msg: "LRN is not registered in the school. If this is a mistake, please inform the school admins.",
-        });
-        return;
-      }
+      // if (!findLRNResult) {
+      //   res.json({
+      //     success: false,
+      //     msg: "LRN is not registered in the school. If this is a mistake, please inform the school admins.",
+      //   });
+      //   return;
+      // }
 
       const findUserResult = await usersCollection.findOne(
         { lrn: newUser.lrn },
@@ -218,6 +218,15 @@ router.post("/register", async (req, res, next) => {
           success: false,
           msg: "An account is already registered with the inputted LRN",
         });
+        return;
+      }
+
+      const insertResult = await LRNsCollection.insertOne({ _id: newUser.lrn });
+
+      if (!insertResult.insertedId) {
+        res.json({ success: false, msg: "An error occured" });
+        console.log("failed to add LRN");
+        logger.debug("failed to add LRN");
         return;
       }
     }
