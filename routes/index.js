@@ -24,6 +24,14 @@ const {
   createDirectoryIfNotExist,
 } = require("../lib/utils");
 const axios = require("axios");
+const nodemailer = require("nodemailer");
+let mailTransporter = nodemailer.createTransport({
+  service: "gmail",
+  auth: {
+    user: "garshs.portal@gmail.com",
+    pass: process.env.EMAIL_PASSWORD,
+  },
+});
 
 const multer = require("multer");
 const { logger } = require("../config/logger");
@@ -1088,9 +1096,22 @@ try {
       let inventoryItemDoc;
       let insertHistoryResult;
 
+      const options = {
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        hour: "numeric",
+        minute: "numeric",
+      };
+
+      let mailData = {
+        from: "garshs.portal@gmail.com",
+      };
+
       try {
         const db = await connectToDB();
         const inventoryCollection = db.collection("inventory");
+        const usersCollection = db.collection("users");
         const inventoryHistoryCollection = db.collection(`inventory.history`);
 
         if (mode === "borrow") {
@@ -1110,7 +1131,10 @@ try {
                   },
                 },
               },
-              { returnNewDocument: true, projection: { _id: 1, item: 1 } }
+              {
+                returnNewDocument: true,
+                projection: { _id: 1, item: 1, "personInCharge._id": 1 },
+              }
             );
 
           inventoryItemDoc = findOneAndUpdateResult.value;
@@ -1126,6 +1150,25 @@ try {
             date: currentDate,
             itemsToBorrowNum,
           });
+
+          const userDocs = await usersCollection
+            .find(
+              {
+                _id: {
+                  $in: inventoryItemDoc.personInCharge.map((obj) => obj._id),
+                },
+              },
+              { projection: { _id: 0, email: 1 } }
+            )
+            .toArray();
+          const emails = userDocs.map((obj) => obj.email);
+          mailData.to = emails;
+          mailData.subject = `${req.user.firstName} ${
+            req.user.lastName
+          } requested to borrow ${itemsToBorrowNum} item/s of ${
+            inventoryItemDoc.item
+          } on ${currentDate.toLocaleString("en-US", options)}`;
+          mailData.text = `To process the borrow request you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory`;
         } else if (mode === "return") {
           inventoryItemDoc = await inventoryCollection.findOne(
             {
@@ -1140,6 +1183,7 @@ try {
                 borrowedItemsNum: 1,
                 item: 1,
                 "borrowers.$": 1,
+                "personInCharge._id": 1,
               },
             }
           );
@@ -1216,6 +1260,25 @@ try {
             date: currentDate,
             itemsToBorrowNum,
           });
+
+          const userDocs = await usersCollection
+            .find(
+              {
+                _id: {
+                  $in: inventoryItemDoc.personInCharge.map((obj) => obj._id),
+                },
+              },
+              { projection: { _id: 0, email: 1 } }
+            )
+            .toArray();
+          const emails = userDocs.map((obj) => obj.email);
+          mailData.to = emails;
+          mailData.subject = `${req.user.firstName} ${
+            req.user.lastName
+          } returned ${itemsToBorrowNum} item/s of ${
+            inventoryItemDoc.item
+          } on ${currentDate.toLocaleString("en-US", options)}`;
+          mailData.text = `To review borrow request statuses you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory`;
         } else if (mode === "cancel") {
           const inventoryItemDocInitial = await inventoryCollection.findOne(
             {
@@ -1228,9 +1291,13 @@ try {
               projection: {
                 _id: 0,
                 "borrowers.$": 1,
+                "personInCharge._id": 1,
               },
             }
           );
+
+          const itemsBorrowedNum =
+            inventoryItemDocInitial.borrowers[0].itemsToBorrowNum;
 
           if (inventoryItemDocInitial.borrowers[0].approved) {
             res.json({
@@ -1265,6 +1332,27 @@ try {
             },
             date: currentDate,
           });
+
+          const userDocs = await usersCollection
+            .find(
+              {
+                _id: {
+                  $in: inventoryItemDocInitial.personInCharge.map(
+                    (obj) => obj._id
+                  ),
+                },
+              },
+              { projection: { _id: 0, email: 1 } }
+            )
+            .toArray();
+          const emails = userDocs.map((obj) => obj.email);
+          mailData.to = emails;
+          mailData.subject = `${req.user.firstName} ${
+            req.user.lastName
+          } cancelled his/her request to borrow ${itemsBorrowedNum} item/s of ${
+            inventoryItemDoc.item
+          } on ${currentDate.toLocaleString("en-US", options)}`;
+          mailData.text = `To review borrow request statuses you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory`;
         } else if (mode === "approve") {
           if (req.user.role === "admin" || req.user.role === "superadmin") {
             const inventoryItemDocInitial = await inventoryCollection.findOne(
@@ -1378,6 +1466,28 @@ try {
               date: currentDate,
               itemsToBorrowNum: borrowingUser.itemsToBorrowNum,
             });
+
+            const borrowingUserDoc = await usersCollection.findOne(
+              { _id: borrowingUser._id },
+              { projection: { email: 1, _id: 0 } }
+            );
+
+            if (!borrowingUserDoc) {
+              console.log("Error fetching borrowing user doc");
+              res.json({ success: false, msg: "An error" });
+              return;
+            }
+
+            mailData.to = borrowingUserDoc.email;
+            mailData.subject = `${req.user.firstName} ${
+              req.user.lastName
+            } approved your request to borrow ${
+              borrowingUser.itemsToBorrowNum
+            } items of ${inventoryItemDoc.item} on ${currentDate.toLocaleString(
+              "en-US",
+              options
+            )}`;
+            mailData.text = `To manage your borrowed/borrowing item/s you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory}`;
           } else {
             res.json({
               sucess: false,
@@ -1446,6 +1556,27 @@ try {
               date: currentDate,
               itemsToBorrowNum: borrowingUser.itemsToBorrowNum,
             });
+
+            const borrowingUserDoc = await usersCollection.findOne(
+              { _id: borrowingUser._id },
+              { projection: { email: 1, _id: 0 } }
+            );
+
+            if (!borrowingUserDoc) {
+              console.log("Error fetching borrowing user doc");
+              res.json({ success: false, msg: "An error" });
+              return;
+            }
+
+            mailData.to = borrowingUserDoc.email;
+            mailData.subject = `${req.user.firstName} ${
+              req.user.lastName
+            } rejected your request to borrow ${
+              borrowingUser.itemsToBorrowNum
+            } item/s of ${
+              inventoryItemDoc.item
+            } on ${currentDate.toLocaleString("en-US", options)}`;
+            mailData.text = `To manage your borrowed/borrowing item/s you can go to this link ${process.env.CLIENT_URL}/dashboard/inventory}`;
           } else {
             res.json({
               sucess: false,
@@ -1456,6 +1587,15 @@ try {
         }
 
         if (inventoryItemDoc && insertHistoryResult.insertedId) {
+          mailTransporter.sendMail(mailData, (err) => {
+            if (err) {
+              console.log("Failed to send email");
+              console.error(err);
+            } else {
+              console.log("Email has been sent");
+            }
+          });
+
           res.json({ success: true });
         } else {
           res.json({ success: false, msg: "An error occured" });

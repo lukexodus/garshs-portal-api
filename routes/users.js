@@ -120,7 +120,6 @@ router.post("/register", async (req, res, next) => {
     schoolYear: await getSchoolYear(),
     schoolYears: [await getSchoolYear()],
     hasProfilePic: false,
-    pendingPasswordResetRequest: false,
   };
 
   if (role === "student") {
@@ -131,6 +130,7 @@ router.post("/register", async (req, res, next) => {
       newUser.adviseeSection = req.body.adviseeSection;
     }
     newUser.nonTeaching = req.body.nonTeaching;
+    newUser.isCustodian = req.body.isCustodian;
     newUser.subjectClasses = req.body.subjectClasses;
   } else if (role === "parent") {
   }
@@ -139,8 +139,6 @@ router.post("/register", async (req, res, next) => {
     const sections = await getSections();
 
     const db = await connectToDB();
-    let findQuery = { email: newUser.email };
-    let userID = null;
 
     const sectionsCollection = db.collection(
       `${await getSchoolYear()}.sections`
@@ -892,6 +890,31 @@ router.patch(
           )
         );
 
+        if (userDoc.isCustodian && userDoc.isCustodian === true) {
+          const inventoryCollection = db.collection("inventory");
+          const updatePersonInChargeResult =
+            await inventoryCollection.updateMany(
+              {},
+              {
+                $push: {
+                  personInCharge: {
+                    _id: userDoc._id,
+                    firstName: userDoc.firstName,
+                    lastName: userDoc.lastName,
+                  },
+                },
+              }
+            );
+
+          if (!updatePersonInChargeResult.modifiedCount) {
+            console.log(
+              "Failed to add custodian as person in charge of school equipment"
+            );
+            res.json({ success: false, msg: "An error occured" });
+            return;
+          }
+        }
+
         const attendanceSettingsCollection = db.collection(
           `${userDoc.schoolYear}.attendance.settings`
         );
@@ -1466,7 +1489,7 @@ router.post("/reset-password", async (req, res, next) => {
 
     const updateResult = await usersCollection.updateOne(
       { _id: new ObjectId(id) },
-      { $set: { pendingPasswordResetRequest: false, hash: newHashedPassword } }
+      { $set: { hash: newHashedPassword } }
     );
     if (updateResult.modifiedCount) {
       res.json({ success: true, msg: "Password has been reset" });
@@ -1486,13 +1509,12 @@ router.post("/request-reset-password", async (req, res, next) => {
     const usersCollection = db.collection("users");
     const email = req.body.email;
 
-    const findOneAndUpdateResult = await usersCollection.findOneAndUpdate(
+    const findOneResult = await usersCollection.findOne(
       { email: email },
-      { $set: { pendingPasswordResetRequest: true } },
       { projection: { _id: 1, role: 1, approved: 1 }, returnNewDocument: true }
     );
 
-    let user = findOneAndUpdateResult.value;
+    let user = findOneResult;
 
     if (!user) {
       res.json({ success: false, msg: "Could not find user" });
@@ -1573,7 +1595,7 @@ router.get(
           projection[field] = 1;
         }
       } else {
-        projection = { email: 0, pendingPasswordResetRequest: 0, hash: 0 };
+        projection = { email: 0, hash: 0 };
       }
 
       const user = await usersCollection.findOne(
