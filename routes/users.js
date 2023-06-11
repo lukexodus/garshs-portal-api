@@ -1026,6 +1026,8 @@ router.get(
           firstName: 1,
           lastName: 1,
           _id: 1,
+          role: 1,
+          isCustodian: 1,
         };
       } else {
         projection = { hash: 0, approved: 0, logoutRequired: 0 };
