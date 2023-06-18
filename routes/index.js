@@ -1372,7 +1372,11 @@ try {
               }
             );
 
-            logger.debug(`inventoryItemDocInitial ${inventoryItemDocInitial}`);
+            if (!inventoryItemDocInitial) {
+              res.json({success: false, msg: "Borrow request has been already cancelled by the user. Approval failed."})
+              console.log("Approving borrow request that has been already cancelled. Aborting...")
+              return
+            }
 
             const borrowingUser = inventoryItemDocInitial.borrowers[0];
 
