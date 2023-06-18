@@ -1372,6 +1372,8 @@ try {
               }
             );
 
+            logger.debug(`inventoryItemDocInitial ${inventoryItemDocInitial}`);
+
             const borrowingUser = inventoryItemDocInitial.borrowers[0];
 
             if (borrowingUser.approved) {
