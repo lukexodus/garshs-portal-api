@@ -2,7 +2,7 @@
 
 The API behind a school portal for General Artemio Ricarte Senior High School: attendance,
 grades, inventory, class sections and a small class feed. Written in 2023 and deployed at
-that one school; the earlier portal for CBNHS Poblacion is a separate deployment.
+that school. The earlier build for CBNHS Poblacion was never put into service.
 
 **Status:** no longer in production. Security-hardened in December 2026
 after a JWT signing key was found committed to this public repository — see
