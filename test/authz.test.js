@@ -71,5 +71,5 @@ test("the registry holds nothing but public exceptions", () => {
     .filter(([, entry]) => entry.policy !== "public")
     .map(([route]) => route);
 
-  assert.deepEqual(wrong, [], "the table lists exceptions; anything requireing authentication is simply absent");
+  assert.deepEqual(wrong, [], "the table lists exceptions; anything requiring authentication is simply absent");
 });
