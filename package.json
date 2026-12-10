@@ -4,7 +4,7 @@
   "description": "A student's portal website for GARSHS.",
   "main": "server.js",
   "scripts": {
-    "test": "node --test test/",
+    "test": "node --test test/*.test.js",
     "start": "node server",
     "dev": "nodemon server"
   },
