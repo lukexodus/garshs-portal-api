@@ -95,7 +95,7 @@ try {
       } catch (err) {
         logger.error(err.message, { error: err });
         console.log("Error getting user");
-        res.json({ succes: false, msg: "Error getting user" });
+        res.json({ success: false, msg: "Error getting user" });
       }
     }
   );
@@ -165,7 +165,7 @@ try {
       } catch (err) {
         logger.error(err.message, { error: err });
         console.log("Error adding announcement");
-        res.json({ succes: false, msg: "Error adding announcement" });
+        res.json({ success: false, msg: "Error adding announcement" });
       }
     }
   );
@@ -259,7 +259,7 @@ try {
       logger.error(err.message, { error: err });
       console.log("Error fetching announcement");
       console.error(err);
-      res.json({ succes: false, msg: "Error fetching announcement" });
+      res.json({ success: false, msg: "Error fetching announcement" });
     }
   });
 
@@ -291,7 +291,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error deleting announcement");
         console.error(err);
-        res.json({ succes: false, msg: "Error deleting announcement" });
+        res.json({ success: false, msg: "Error deleting announcement" });
       }
     }
   );
@@ -389,7 +389,7 @@ try {
       } catch (err) {
         logger.error(err.message, { error: err });
         console.log("Error adding requirement");
-        res.json({ succes: false, msg: "Error adding requirement" });
+        res.json({ success: false, msg: "Error adding requirement" });
       }
     }
   );
@@ -549,7 +549,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error fetching requirements");
         console.error(err);
-        res.json({ succes: false, msg: "Error fetching requirements" });
+        res.json({ success: false, msg: "Error fetching requirements" });
       }
     }
   );
@@ -816,7 +816,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error updating requirement");
         console.error(err);
-        res.json({ succes: false, msg: "Error updating requirement" });
+        res.json({ success: false, msg: "Error updating requirement" });
       }
     }
   );
@@ -881,7 +881,7 @@ try {
         logger.error(err.message, { error: err });
         console.error(err);
         console.log("Error deleting requirement");
-        res.json({ succes: false, msg: "Error deleting requirement" });
+        res.json({ success: false, msg: "Error deleting requirement" });
       }
     }
   );
@@ -952,7 +952,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error adding item");
         console.error(err);
-        res.json({ succes: false, msg: "Error adding item" });
+        res.json({ success: false, msg: "Error adding item" });
       }
     }
   );
@@ -1020,7 +1020,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error fetching items");
         console.error(err);
-        res.json({ succes: false, msg: "Error fetching items" });
+        res.json({ success: false, msg: "Error fetching items" });
       }
     }
   );
@@ -1088,7 +1088,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error deleting item");
         console.error(err);
-        res.json({ succes: false, msg: "Error deleting item" });
+        res.json({ success: false, msg: "Error deleting item" });
       }
     }
   );
@@ -1624,7 +1624,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error borrowing/returning item");
         console.error(err);
-        res.json({ succes: false, msg: "Error borrowing/returning item" });
+        res.json({ success: false, msg: "Error borrowing/returning item" });
       }
     }
   );
@@ -1675,7 +1675,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error fetching inventory history");
         console.error(err);
-        res.json({ succes: false, msg: "Error fetching inventory history" });
+        res.json({ success: false, msg: "Error fetching inventory history" });
       }
     }
   );
@@ -1772,7 +1772,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error adding activity");
         console.error(err);
-        res.json({ succes: false, msg: "Error adding activity" });
+        res.json({ success: false, msg: "Error adding activity" });
       }
     }
   );
@@ -1934,7 +1934,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error fetching activities");
         console.error(err);
-        res.json({ succes: false, msg: "Error fetching activities" });
+        res.json({ success: false, msg: "Error fetching activities" });
       }
     }
   );
@@ -1970,7 +1970,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error deleting activity");
         console.error(err);
-        res.json({ succes: false, msg: "Error deleting activity" });
+        res.json({ success: false, msg: "Error deleting activity" });
       }
     }
   );
@@ -2026,7 +2026,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error updating scores");
         console.error(err);
-        res.json({ succes: false, msg: "Error updating scores" });
+        res.json({ success: false, msg: "Error updating scores" });
       }
     }
   );
@@ -2076,7 +2076,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error adding event");
         console.error(err);
-        res.json({ succes: false, msg: "Error adding event" });
+        res.json({ success: false, msg: "Error adding event" });
       }
     }
   );
@@ -2152,7 +2152,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error deleting event");
         console.error(err);
-        res.json({ succes: false, msg: "Error deleting event" });
+        res.json({ success: false, msg: "Error deleting event" });
       }
     }
   );
@@ -2295,7 +2295,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error adding post");
         console.error(err);
-        res.json({ succes: false, msg: "Error adding post" });
+        res.json({ success: false, msg: "Error adding post" });
       }
     }
   );
@@ -2345,7 +2345,9 @@ try {
           success: true,
           msg: "Posts fetched",
           posts,
-          orgPostsCount: orgPostsCount.value,
+          // The tracking document may not exist yet, and this used to throw on a fresh
+          // database, so the endpoint answered 200 with a failure body.
+          orgPostsCount: orgPostsCount?.value ?? 0,
         });
       } else {
         res.json({ success: false, msg: "An error occured" });
@@ -2354,7 +2356,7 @@ try {
       logger.error(err.message, { error: err });
       console.log("Error fetching posts");
       console.error(err);
-      res.json({ succes: false, msg: "Error fetching posts" });
+      res.json({ success: false, msg: "Error fetching posts" });
     }
   });
 
@@ -2473,7 +2475,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error deleting post");
         console.error(err);
-        res.json({ succes: false, msg: "An error occured" });
+        res.json({ success: false, msg: "An error occured" });
       }
     }
   );
@@ -2638,7 +2640,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error updating post");
         console.error(err);
-        res.json({ succes: false, msg: "Error updating post" });
+        res.json({ success: false, msg: "Error updating post" });
       }
     }
   );
@@ -2919,7 +2921,7 @@ try {
         logger.error(err.message, { error: err });
         console.log("Error deleting profile picture");
         console.error(err);
-        res.json({ succes: false, msg: "Error deleting profile picture" });
+        res.json({ success: false, msg: "Error deleting profile picture" });
       }
     }
   );
@@ -2951,7 +2953,7 @@ try {
       logger.error(err.message, { error: err });
       console.log("Error fetching post");
       console.error(err);
-      res.json({ succes: false, msg: "Error fetching post" });
+      res.json({ success: false, msg: "Error fetching post" });
     }
   });
 
@@ -3295,7 +3297,7 @@ try {
       } catch (err) {
         console.log("Error adding lesson");
         console.error(err);
-        res.json({ succes: false, msg: "Error adding lesson" });
+        res.json({ success: false, msg: "Error adding lesson" });
       }
     }
   );
@@ -3327,7 +3329,7 @@ try {
     } catch (err) {
       console.log("Error fetching lessons");
       console.error(err);
-      res.json({ succes: false, msg: "Error fetching lessons" });
+      res.json({ success: false, msg: "Error fetching lessons" });
     }
   });
   router.get(
@@ -3357,7 +3359,7 @@ try {
     } catch (err) {
       console.log("Error fetching lesson");
       console.error(err);
-      res.json({ succes: false, msg: "Error fetching lesson" });
+      res.json({ success: false, msg: "Error fetching lesson" });
     }
   });
 
@@ -3431,7 +3433,7 @@ try {
       } catch (err) {
         console.log("Error deleting lesson");
         console.error(err);
-        res.json({ succes: false, msg: "An error occured" });
+        res.json({ success: false, msg: "An error occured" });
       }
     }
   );
@@ -3567,7 +3569,7 @@ try {
       } catch (err) {
         console.log("Error updating lesson");
         console.error(err);
-        res.json({ succes: false, msg: "Error updating lesson" });
+        res.json({ success: false, msg: "Error updating lesson" });
       }
     }
   );
